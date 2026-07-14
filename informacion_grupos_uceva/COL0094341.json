@@ -1,0 +1,257 @@
+{
+    "datos_basicos": {
+        "Año y mes de formación": "2009 - 7",
+        "Departamento - Ciudad": "VALLE DEL CAUCA - TULUÁ",
+        "Líder": "Andres Rey Piedrahita",
+        "¿La información de este grupo se ha certificado?": "Si el día 2021-01-22",
+        "Página web": "",
+        "E-mail": "arey@uceva.edu.co",
+        "Clasificación": "Bcon vigencia hasta la publicación de los resultados de la siguiente convocatoria",
+        "Área de conocimiento": "Ingeniería y Tecnología -- Ingenierías Eléctrica, Electrónica e Informática -- Ingeniería de Sistemas y Comunicaciones",
+        "Programa nacional de ciencia y tecnología": "Ciencia, Tecnología e Innovación en Tecnologías de la Información y las Comunicaciones",
+        "Programa nacional de ciencia y tecnología (secundario)": "Ciencia, Tecnología e Innovación en Ingeniería"
+    },
+    "lineas_investigacion": [
+        "1.- Desarrollo de Software",
+        "2.- Diseño digital avanzado",
+        "3.- Ingeniería y Ciencias Biomédicas",
+        "4.- Procesamiento de imágenes y señales",
+        "5.- Telemática y Redes de comunicaciones"
+    ],
+    "integrantes": [
+        {
+            "nombre": "Andres Rey Piedrahita",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000484784",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2010/8 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Vivian Milen Orejuela Ruiz",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001011537",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2017/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Alvaro Hernando Salazar Victoria",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001013548",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "6",
+            "periodo_vinculacion": "2009/7 - 2011/1",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Andres David Mestizo Valencia",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001763122",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2026/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Angel Lozada Das Dores",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000046561",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2016/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Bernardo Arturo Garcia  Garces",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001520160",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "8",
+            "periodo_vinculacion": "2013/5 - 2013/11",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "EDGAR DE J SANDOVAL ARBOLEDA",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001439764",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2016/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Gilberto Gomez Tamayo",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001348464",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2009/8 - 2011/6",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Haeders Saldarriaga Villafañe",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001221620",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "8",
+            "periodo_vinculacion": "2013/5 - 2013/11",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Hector Fabio Dominguez  Valencia",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001353643",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "5",
+            "periodo_vinculacion": "2009/8 - 2011/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Ivan Dario Aristizabal Henao",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001335346",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2017/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Jairo Rodriguez Martinez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000864170",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2026/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Jenniffer Alejandra Castellanos Garzon",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001352431",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2020/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Senior (IS)"
+        },
+        {
+            "nombre": "Jennyfer Nessim Salazar",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000094415",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2026/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "JHON ANDERSON GARCÍA HENAO",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001353742",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "0",
+            "periodo_vinculacion": "2009/10 - 2012/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "jhon mauricio noguera jimenez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001898602",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "0",
+            "periodo_vinculacion": "2024/6 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Johan  Ospina Puertas",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001353770",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2009/8 - 2011/6",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "John Edwar Toro Bustamante",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001346096",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "0",
+            "periodo_vinculacion": "2009/8 - 2011/1",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "José Gabriel Pérez Canencio",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000484571",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2018/6 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Juan Carlos Urriago Fontal",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000493147",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "5",
+            "periodo_vinculacion": "2009/7 - 2010/1",
+            "estado": "Inactivo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Manuel mejia mendoza",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001260677",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "6",
+            "periodo_vinculacion": "2010/2 - 2010/2",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Mary Luz Ojeda Solarte",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000484601",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2019/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Paulo Andrés Vélez Ángel",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001218875",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2017/1 - 2018/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Sergio Andrés Arenas Hoyos",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001638127",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2026/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Yuri Mercedes Bermúdez Mazuera",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000987417",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2026/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Luis Fernando Gómez Solarte",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000971707",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "8",
+            "periodo_vinculacion": "2017/1 - 2021/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        }
+    ]
+}

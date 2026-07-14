@@ -1,0 +1,109 @@
+{
+    "datos_basicos": {
+        "Año y mes de formación": "2018 - 11",
+        "Departamento - Ciudad": "VALLE DEL CAUCA - TULUÁ",
+        "Líder": "Harlys Rivas Perea",
+        "¿La información de este grupo se ha certificado?": "Si el día 2018-11-09",
+        "Página web": "www.uceva.edu.co",
+        "E-mail": "teinnso@uceva.edu.co",
+        "Clasificación": "Bcon vigencia hasta la publicación de los resultados de la siguiente convocatoria",
+        "Área de conocimiento": "Ciencias Sociales -- Otras Ciencias Sociales -- Ciencias Sociales, Interdisciplinaria",
+        "Programa nacional de ciencia y tecnología": "Ciencia, Tecnología e Innovación en Ciencias Humanas, Sociales y  Educación",
+        "Programa nacional de ciencia y tecnología (secundario)": "Ciencia, Tecnología e Innovación en Ciencias Humanas, Sociales y  Educación"
+    },
+    "lineas_investigacion": [
+        "1.- Innovación y proyección Social - UCEVA Ciudad Educadora"
+    ],
+    "integrantes": [
+        {
+            "nombre": "Harlys Rivas Perea",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001588904",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "20",
+            "periodo_vinculacion": "2018/11 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "JAIRO  DIAZ HOYOS",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001337520",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2019/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "ADRIANA CAICEDO CASTILLO",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001561608",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2018/11 - 2020/2",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "carlos eduardo arboleda conde",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000155652",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2022/9 - 2025/1",
+            "estado": "Inactivo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "JAIME ALBERTO DE LA CRUZ GODOY",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001766714",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "0",
+            "periodo_vinculacion": "2023/2 - 2023/2",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Jhoanna Andrea  Cruz  Ramírez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0002200927",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2024/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Jorge Hernan Gomez Escobar",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000482706",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2021/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Jorge Hernán Victoria Duque",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000087994",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2020/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Jose Herney Sánchez Pizarro",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000679038",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2021/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Luis Humberto Rojas Higuita",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001342739",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "20",
+            "periodo_vinculacion": "2018/11 - 2018/11",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        }
+    ]
+}

@@ -1,0 +1,182 @@
+{
+    "datos_basicos": {
+        "Año y mes de formación": "2005 - 3",
+        "Departamento - Ciudad": "VALLE DEL CAUCA - TULUÁ",
+        "Líder": "María Eugenia Buitrago González",
+        "¿La información de este grupo se ha certificado?": "Si el día 2021-01-22",
+        "Página web": "",
+        "E-mail": "mbuitrago@uceva.edu.co",
+        "Clasificación": "Bcon vigencia hasta la publicación de los resultados de la siguiente convocatoria",
+        "Área de conocimiento": "Ingeniería y Tecnología -- Ingeniería Ambiental -- Ingeniería Ambiental y Geológica",
+        "Programa nacional de ciencia y tecnología": "Ciencia, Tecnología e innovación en Ambiente, Biodiversidad y Hábitat",
+        "Programa nacional de ciencia y tecnología (secundario)": "No Aplica"
+    },
+    "lineas_investigacion": [
+        "1.- Gestión Ambiental",
+        "2.- Recursos Naturales"
+    ],
+    "integrantes": [
+        {
+            "nombre": "María Eugenia Buitrago González",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000493163",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2005/3 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Luis Carlos VILLEGAS MÉNDEZ",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000267520",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "16",
+            "periodo_vinculacion": "2005/3 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "ALEJANDRA MARIA RODRIGUEZ CORREA",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000090145",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2022/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Alexandra Naranjo Peñaranda",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000086135",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2015/1 - 2015/1",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Diana María Gómez Cabal",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001556887",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2018/1 - 2018/1",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "DORANCE BECERRA MORENO",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001339751",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2011/2 - 2011/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Eduardo Rodriguez Bermudez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000493074",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "16",
+            "periodo_vinculacion": "2005/3 - 2007/1",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "ESTEBAN PUERTA MAZUERA",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000776785",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "15",
+            "periodo_vinculacion": "2009/3 - 2009/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "GERMÁN COBO MEJÍA",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001984765",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2022/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Javier Mendez Narvaez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001354613",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2024/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Juan Bautista Adarve Duque",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000339644",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "16",
+            "periodo_vinculacion": "2005/3 - 2006/1",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Julia Andrea Osorio Henao",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000901644",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2007/1 - 2009/11",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Luis Alberto Rivera Martinez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001538777",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "0",
+            "periodo_vinculacion": "2022/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Margarita María Sarria Carabali",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001439215",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "0",
+            "periodo_vinculacion": "2015/3 - 2015/3",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Maria Jose Virviescas Ospina",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001595074",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2022/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Sandra Patricia Santacoloma Londoño",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001232916",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2005/3 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Valentina Lamus Molina",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001127420",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2018/12 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Wilson Devia Álvarez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000334715",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "16",
+            "periodo_vinculacion": "2005/3 - 2006/1",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        }
+    ]
+}

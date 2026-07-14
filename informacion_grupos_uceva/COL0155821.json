@@ -1,0 +1,140 @@
+{
+    "datos_basicos": {
+        "Año y mes de formación": "2014 - 1",
+        "Departamento - Ciudad": "VALLE DEL CAUCA - TULUÁ",
+        "Líder": "FRANCISCO JAVIER VÉLEZ ZABALA",
+        "¿La información de este grupo se ha certificado?": "Si el día 2015-03-12",
+        "Página web": "www.uceva.edu.co",
+        "E-mail": "fvelez@uceva.edu.co",
+        "Clasificación": "Bcon vigencia hasta la publicación de los resultados de la siguiente convocatoria",
+        "Área de conocimiento": "Ingeniería y Tecnología -- Ingenierías Eléctrica, Electrónica e Informática -- Ingeniería Eléctrica y Electrónica",
+        "Programa nacional de ciencia y tecnología": "Ciencia, Tecnología e Innovación en Tecnologías de la Información y las Comunicaciones",
+        "Programa nacional de ciencia y tecnología (secundario)": "Ciencia, Tecnología e Innovación en Ciencias Agropecuarias"
+    },
+    "lineas_investigacion": [
+        "1.- Desarrollo Humano, Neurociencias y Salud Mental",
+        "2.- Educación y Sociedad",
+        "3.- Emprendimiento e Innovación",
+        "4.- Integración de las Tecnologias de la Información y Comunicaciones en las Organizaciones",
+        "5.- Sistemas Diversificados de Producción"
+    ],
+    "integrantes": [
+        {
+            "nombre": "FRANCISCO JAVIER VÉLEZ ZABALA",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001373201",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "15",
+            "periodo_vinculacion": "2016/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Juan Diego López Vargas",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000786543",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2014/6 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Diana Patricia Caicedo Navarro",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001538855",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2020/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Diego Alejandro Manrique Cabezas",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001823881",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "8",
+            "periodo_vinculacion": "2022/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Francisco Javier Lopez Vargas",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000099461",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2015/1 - 2017/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "HAROLD MEDINA SUAREZ",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000059083",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "5",
+            "periodo_vinculacion": "2016/5 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Hernando Perdomo Gómez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001834676",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2020/7 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Jorge Hernan Gomez Escobar",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000482706",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "20",
+            "periodo_vinculacion": "2016/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Maria Johangeline Perez Gonzalez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001145185",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2022/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Patricia Londoño Sepulveda",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000302163",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "19",
+            "periodo_vinculacion": "2021/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "rodrigo jose herrera hoyos",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001520162",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2022/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Sandra Catalina  Garzón Castaño",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001415737",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2022/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Sebastian López Mejía",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001612342",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2022/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        }
+    ]
+}

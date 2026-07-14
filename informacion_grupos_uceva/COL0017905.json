@@ -1,0 +1,71 @@
+{
+    "datos_basicos": {
+        "Año y mes de formación": "2002 - 2",
+        "Departamento - Ciudad": "ATLÁNTICO - PUERTO COLOMBIA",
+        "Líder": "Jairo Antonio Contreras Capella",
+        "¿La información de este grupo se ha certificado?": "Si el día 2019-06-10",
+        "Página web": "www.uniatlantico.edu.co",
+        "E-mail": "jotauno2005@yahoo.com",
+        "Clasificación": "Acon vigencia hasta la publicación de los resultados de la siguiente convocatoria",
+        "Área de conocimiento": "Ciencias Sociales -- Ciencias de la Educación -- Educación General (Incluye Capacitación, Pedagogía)",
+        "Programa nacional de ciencia y tecnología": "Ciencia, Tecnología e Innovación en Ciencias Humanas, Sociales y  Educación",
+        "Programa nacional de ciencia y tecnología (secundario)": "Ciencia, Tecnología e Innovación en Tecnologías de la Información y las Comunicaciones"
+    },
+    "lineas_investigacion": [
+        "1.- Bioeconomía, Biodiversidad y Desarrollo Sostenible",
+        "2.- Comunicación Organizacional",
+        "3.- Constitucionalismo y Filosofía del Derecho",
+        "4.- Cultura, Derechos Humanos, Paz y Postconflicto",
+        "5.- Derecho Laboral y Seguridad Social",
+        "6.- Educación y Gestión del Conocimiento para la Ciencia, la tecnología e Innovación pedagógica",
+        "7.- Gestión Tributaria, Aduanera y Cambiaria",
+        "8.- Gestión para el Desarrollo Organizacional y el Control Social en Salud",
+        "9.- Gobernanza, Economía, Instituciones y Desarrollo Organizacional",
+        "10.- Historia Empresarial",
+        "11.- Impacto Social",
+        "12.- Investigaciones en Ciencias Contables y Finanzas",
+        "13.- Lógica, Derecho, Derecho Procesal y Argumentación",
+        "14.- Orden, Sociedad y Conflicto",
+        "15.- Política, Justicia y Gobernabilidad",
+        "16.- Relaciones Públicas",
+        "17.- Ética y Responsabilidad Social"
+    ],
+    "integrantes": [
+        {
+            "nombre": "Alexander Romero Sanchez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001658595",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2020/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Jorge RESTREPO PIMIENTA",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000913634",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "20",
+            "periodo_vinculacion": "2013/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Senior (IS)"
+        },
+        {
+            "nombre": "Maria del Pilar Garcia Valdes",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001841425",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2020/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "MARIA STEPHANIA APONTE GARCIA",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001689660",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2020/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        }
+    ]
+}

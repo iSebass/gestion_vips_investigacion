@@ -1,0 +1,119 @@
+{
+    "datos_basicos": {
+        "Año y mes de formación": "2017 - 1",
+        "Departamento - Ciudad": "VALLE DEL CAUCA - TULUÁ",
+        "Líder": "Valentina Lamus Molina",
+        "¿La información de este grupo se ha certificado?": "Si el día 2021-01-26",
+        "Página web": "",
+        "E-mail": "proagro@uceva.edu.co",
+        "Clasificación": "Bcon vigencia hasta la publicación de los resultados de la siguiente convocatoria",
+        "Área de conocimiento": "Ciencias Agrícolas -- Otras Ciencias Agrícolas -- Otras Ciencias Agrícolas",
+        "Programa nacional de ciencia y tecnología": "Ciencia, Tecnología e Innovación en Ciencias Agropecuarias",
+        "Programa nacional de ciencia y tecnología (secundario)": "Ciencia, Tecnología e innovación en Ambiente, Biodiversidad y Hábitat"
+    },
+    "lineas_investigacion": [
+        "1.- Bioprospección",
+        "2.- Productividad y competitividad Agropecuaria"
+    ],
+    "integrantes": [
+        {
+            "nombre": "Valentina Lamus Molina",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001127420",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "20",
+            "periodo_vinculacion": "2018/7 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Karol Andrea  Leal Vásquez",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001702391",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2019/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "ADOLFO LEON BURITICA OLAYA",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001451718",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "5",
+            "periodo_vinculacion": "2018/11 - 2018/11",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "David Terranova Peña",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000087363",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "20",
+            "periodo_vinculacion": "2019/1 - 2019/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Diana María Gómez Cabal",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001556887",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "5",
+            "periodo_vinculacion": "2017/2 - 2017/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "FRANCISCO JAVIER VÉLEZ ZABALA",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001373201",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2017/2 - 2019/12",
+            "estado": "Inactivo",
+            "categoria_investigador": "Investigador Asociado (I)"
+        },
+        {
+            "nombre": "Horacio Hernando Coy Burgos",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000493112",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "5",
+            "periodo_vinculacion": "2017/2 - 2017/2",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Hugo Homero Insuasty Santacruz",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000104377",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "0",
+            "periodo_vinculacion": "2017/2 - 2017/2",
+            "estado": "Inactivo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Leidy Julieth Salamanca Canizales",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001380350",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "10",
+            "periodo_vinculacion": "2021/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        },
+        {
+            "nombre": "Monica Andrea Martinez Martina",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000004410",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "20",
+            "periodo_vinculacion": "2017/2 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "Investigador Junior (IJ)"
+        },
+        {
+            "nombre": "Viviana Yulieth Hidalgo Zapata",
+            "link_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001686220",
+            "vinculacion": "Integrante",
+            "horas_dedicacion": "20",
+            "periodo_vinculacion": "2018/1 - Actual",
+            "estado": "Activo",
+            "categoria_investigador": "No categorizado"
+        }
+    ]
+}

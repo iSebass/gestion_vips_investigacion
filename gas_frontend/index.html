@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIPS - Gestión Investigativa UCEVA</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Estilos Locales (en GAS se usará include) -->
+  <link rel="stylesheet" href="estilos.css">
+  
+  <style>
+    .fade-in {
+      animation: fadeIn 0.4s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar Mobile -->
+  <div class="d-md-none bg-dark text-white p-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <h5 class="mb-0 text-gradient fw-bold">VIPS UCEVA</h5>
+    <button class="btn btn-outline-light btn-sm" onclick="toggleSidebar()">
+      <i data-lucide="menu"></i>
+    </button>
+  </div>
+
+  <!-- Sidebar -->
+  <nav id="sidebarMenu" class="sidebar">
+    <div class="px-4 pb-4 pt-2">
+      <h4 class="text-gradient fw-bold mb-0">VIPS</h4>
+      <p class="text-muted small">Gestión Investigativa</p>
+    </div>
+    
+    <div class="d-flex flex-column">
+      <a href="#" class="nav-link active" data-page="page-dashboard">
+        <i data-lucide="layout-dashboard"></i> Dashboard
+      </a>
+      <a href="#" class="nav-link" data-page="page-registro">
+        <i data-lucide="plus-circle"></i> Nuevo Producto
+      </a>
+      <a href="#" class="nav-link" data-page="page-grupos">
+        <i data-lucide="users"></i> Grupos e Inv.
+      </a>
+      <a href="#" class="nav-link" data-page="page-reportes">
+        <i data-lucide="bar-chart-2"></i> Reportes
+      </a>
+    </div>
+    
+    <div class="position-absolute bottom-0 w-100 p-4">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-gradient-uceva d-flex justify-content-center align-items-center text-dark fw-bold" style="width: 40px; height: 40px;">
+          AD
+        </div>
+        <div>
+          <h6 class="mb-0 text-white" style="font-size: 0.9rem;">Admin UCEVA</h6>
+          <small class="text-muted">Administrador</small>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- PAGE: DASHBOARD -->
+    <div id="page-dashboard" class="page-view fade-in">
+      <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+          <h2 class="fw-bold mb-1">Panel General</h2>
+          <p class="text-muted">Resumen de producción investigativa UCEVA.</p>
+        </div>
+        <button class="btn-uceva d-flex align-items-center gap-2">
+          <i data-lucide="download" style="width: 18px; height: 18px;"></i> Exportar
+        </button>
+      </div>
+      
+      <!-- Metrics Row -->
+      <div class="row g-4 mb-4">
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="glass-panel stat-card position-relative overflow-hidden">
+            <span class="stat-card-title">Total Productos</span>
+            <span class="stat-card-value text-gradient" id="stat-productos">...</span>
+            <i data-lucide="file-text" class="stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="glass-panel stat-card position-relative overflow-hidden">
+            <span class="stat-card-title">Investigadores</span>
+            <span class="stat-card-value text-white" id="stat-investigadores">...</span>
+            <i data-lucide="users" class="stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="glass-panel stat-card position-relative overflow-hidden">
+            <span class="stat-card-title">Grupos de Inv.</span>
+            <span class="stat-card-value text-white" id="stat-grupos">...</span>
+            <i data-lucide="flask-conical" class="stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="glass-panel stat-card position-relative overflow-hidden">
+            <span class="stat-card-title">Proyectos</span>
+            <span class="stat-card-value text-white" id="stat-proyectos">...</span>
+            <i data-lucide="folder-check" class="stat-icon"></i>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Charts placeholder -->
+      <div class="row g-4">
+        <div class="col-12 col-lg-8">
+          <div class="glass-panel p-4 h-100">
+            <h5 class="fw-bold mb-4">Producción por Tipología MinCiencias</h5>
+            <div class="d-flex justify-content-center align-items-center" style="height: 300px; background: rgba(255,255,255,0.02); border-radius: 0.5rem; border: 1px dashed rgba(255,255,255,0.1);">
+              <span class="text-muted">Área reservada para Google Charts / Looker Studio</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="glass-panel p-4 h-100">
+            <h5 class="fw-bold mb-4">Actividad Reciente</h5>
+            <ul class="list-unstyled">
+              <li class="mb-3 pb-3" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <small class="text-muted d-block">Hace 2 horas</small>
+                <span>Nuevo Artículo GNC registrado por el grupo <strong>GIMED</strong></span>
+              </li>
+              <li class="mb-3 pb-3" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <small class="text-muted d-block">Hace 5 horas</small>
+                <span>Actualización de integrantes en semillero <strong>SIE</strong></span>
+              </li>
+              <li>
+                <small class="text-muted d-block">Ayer</small>
+                <span>Registro de Software (DTeI) por <strong>Facultad de Ingeniería</strong></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- PAGE: REGISTRO (Placeholder para el formulario híbrido) -->
+    <div id="page-registro" class="page-view d-none">
+      <div class="mb-4">
+        <h2 class="fw-bold mb-1">Registro de Producto</h2>
+        <p class="text-muted">Ingresa un nuevo producto investigativo al sistema VIPS.</p>
+      </div>
+      
+      <div class="glass-panel p-4">
+        <form id="form-producto">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label text-white">Tipología Principal</label>
+              <!-- Este select se llenará con JavaScript usando dicTipologias -->
+              <select class="form-select" id="select-tipologia">
+                <option value="">Seleccione tipología...</option>
+                <option value="Generación de Nuevo Conocimiento">Generación de Nuevo Conocimiento</option>
+                <option value="Desarrollo Tecnológico e Innovación">Desarrollo Tecnológico e Innovación</option>
+                <option value="Apropiación Social">Apropiación Social</option>
+                <option value="Formación del Recurso Humano">Formación del Recurso Humano</option>
+                <option value="Divulgación Pública">Divulgación Pública</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-white">Subtipología</label>
+              <select class="form-select" id="select-subtipologia" disabled>
+                <option value="">Seleccione primero la tipología...</option>
+              </select>
+            </div>
+            <div class="col-12 mt-4">
+              <button type="button" class="btn-uceva px-4 py-2">Guardar Borrador</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    
+    <!-- PAGE: GRUPOS (Placeholder) -->
+    <div id="page-grupos" class="page-view d-none">
+       <h2 class="fw-bold mb-4">Directorio de Grupos</h2>
+       <div class="glass-panel p-4">
+         <p class="text-center text-muted my-5">Sección en construcción. Aquí se cargarán los grupos desde Google Sheets.</p>
+       </div>
+    </div>
+    
+    <!-- PAGE: REPORTES (Placeholder) -->
+    <div id="page-reportes" class="page-view d-none">
+       <h2 class="fw-bold mb-4">Reportes Institucionales</h2>
+       <div class="glass-panel p-4">
+         <p class="text-center text-muted my-5">Integración con Looker Studio y Google Charts.</p>
+       </div>
+    </div>
+    
+  </main>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+  
+  <!-- Inicializar Lucide Icons -->
+  <script>
+    lucide.createIcons();
+    
+    // Lógica dinámica para el select de subtipologías
+    // Esto ilustra el uso del diccionario hardcoded en memoria (SPA)
+    document.addEventListener('DOMContentLoaded', () => {
+      const tipologiaSelect = document.getElementById('select-tipologia');
+      const subtipologiaSelect = document.getElementById('select-subtipologia');
+      
+      if(tipologiaSelect) {
+        tipologiaSelect.addEventListener('change', (e) => {
+          const seleccion = e.target.value;
+          subtipologiaSelect.innerHTML = '<option value="">Seleccione subtipología...</option>';
+          
+          if(seleccion && typeof dicTipologias !== 'undefined' && dicTipologias[seleccion]) {
+            subtipologiaSelect.disabled = false;
+            dicTipologias[seleccion].forEach(sub => {
+              const option = document.createElement('option');
+              option.value = sub;
+              option.textContent = sub;
+              subtipologiaSelect.appendChild(option);
+            });
+          } else {
+            subtipologiaSelect.disabled = true;
+          }
+        });
+      }
+    });
+  </script>
+
+  <!-- Importar Lógica JavaScript Local (en GAS se usará include) -->
+  <script src="logica.js"></script>
+  
+</body>
+</html>

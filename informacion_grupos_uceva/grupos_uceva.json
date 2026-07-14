@@ -1,0 +1,146 @@
+[
+    {
+        "codigo_grupo": "COL0038905",
+        "nombre_grupo": "DERECHO, CULTURA Y SOCIEDAD",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000002167",
+        "lider": "HAROLD  MAURICIO GARCIA ACEVEDO",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001694497",
+        "categoria": "Categoría A",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0038217",
+        "nombre_grupo": "Grupo de Investigacion y Desarrollo Empresarial",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000002096",
+        "lider": "Yanier Alberto Hernandez Trujillo",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000791806",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0179977",
+        "nombre_grupo": "Grupo de Investigación en Psicología",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000018199",
+        "lider": "laura cristina paredes villada",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0002076446",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0094341",
+        "nombre_grupo": "GIGAE3D",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000009478",
+        "lider": "Andres Rey Piedrahita",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000484784",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0038899",
+        "nombre_grupo": "EDUCACIÓN Y CURRÍCULO",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000002166",
+        "lider": "Maria Elisa Álvarez Ossa",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001111434",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0120782",
+        "nombre_grupo": "salud , cuidado y  sociedad",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000012207",
+        "lider": "Maria Eugenia Vélez Arias",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001566491",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0182542",
+        "nombre_grupo": "Grupo de investigación en Producción Agropecuaria ProAgro",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000018456",
+        "lider": "Valentina Lamus Molina",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001127420",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0190393",
+        "nombre_grupo": "Grupo de Investigación en Derechos Humanos y Víctimas en escenario de Postconflicto",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000019241",
+        "lider": "ALICIA URIBE TABORDA",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001239449",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0037078",
+        "nombre_grupo": "Grupo de Investigación en Recursos Naturales y Gestión Ambiental - Tolues",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000001967",
+        "lider": "María Eugenia Buitrago González",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000493163",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0186407",
+        "nombre_grupo": "GRUPO DE INVESTIGACIÓN Y EDUCACIÓN EN CIENCIAS DE LA SALUD-GIECSA",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000018842",
+        "lider": "JUAN SEBASTIAN HENAO AGUDELO",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001429373",
+        "categoria": "Categoría A",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0155821",
+        "nombre_grupo": "Grupo de Investigación Universidad y Región GIUR",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000015786",
+        "lider": "FRANCISCO JAVIER VÉLEZ ZABALA",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001373201",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0037399",
+        "nombre_grupo": "ENERGÍAS",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000001999",
+        "lider": "LUIS FERNANDO  PLAZA GALVEZ",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000500917",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0103905",
+        "nombre_grupo": "GEIPRO",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000010448",
+        "lider": "Gloria Milena Osorno Osorio",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001348609",
+        "categoria": "Categoría C",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0199512",
+        "nombre_grupo": "TEINNSO (Tecnología Emprendimiento e Innovación Social)",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000020155",
+        "lider": "Harlys Rivas Perea",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001588904",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0154323",
+        "nombre_grupo": "Grupo de Investigación en Lingüística Aplicada - ILA",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000015636",
+        "lider": "Heberth Caicedo Saldaña",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000021150",
+        "categoria": "Categoría B",
+        "convocatoria": "Convocatoria 957 de 2024"
+    },
+    {
+        "codigo_grupo": "COL0017905",
+        "nombre_grupo": "INVIUS",
+        "url_gruplac": "https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000000199",
+        "lider": "Jairo Antonio Contreras Capella",
+        "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000396583",
+        "categoria": "Categoría A",
+        "convocatoria": "Convocatoria 957 de 2024"
+    }
+]
