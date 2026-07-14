@@ -4,10 +4,16 @@ import { Suspense } from 'react';
 
 export default async function InvestigadoresPage() {
   let investigadores: any[] = [];
+  let estadisticasTipologias: any[] = [];
   let error = null;
 
   try {
-    investigadores = await api.getInvestigadores();
+    const [invData, statsData] = await Promise.all([
+      api.getInvestigadores(),
+      api.getEstadisticasTipologias()
+    ]);
+    investigadores = invData;
+    estadisticasTipologias = statsData;
   } catch (err) {
     error = "No se pudo cargar la lista de investigadores.";
   }
@@ -20,7 +26,7 @@ export default async function InvestigadoresPage() {
         </div>
       ) : (
         <Suspense fallback={<div className="text-slate-500">Cargando investigadores...</div>}>
-          <InvestigadoresClient initialData={investigadores} />
+          <InvestigadoresClient initialData={investigadores} estadisticasTipologias={estadisticasTipologias} />
         </Suspense>
       )}
     </div>

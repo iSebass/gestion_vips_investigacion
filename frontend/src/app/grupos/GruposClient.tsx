@@ -5,6 +5,7 @@ import { DataTable } from "@/components/DataTable"
 import { Modal } from "@/components/ui/Modal"
 import GrupoForm from "@/components/forms/GrupoForm"
 import { useRouter, useSearchParams } from "next/navigation"
+import Link from "next/link"
 import * as ExcelJS from "exceljs"
 import { saveAs } from "file-saver"
 
@@ -164,6 +165,18 @@ export function GruposClient({ initialData }: GruposClientProps) {
     saveAs(blob, `Grupos_Investigacion_VIPS_${new Date().toISOString().split('T')[0]}.xlsx`)
   }
 
+  const categoriasValidas = ["A1", "A", "B", "C", "Reconocido"];
+  const gruposCategorizados = initialData.filter(g => categoriasValidas.includes(g.categoria_grupo));
+  const porcentajeCategorizados = initialData.length > 0 ? Math.round((gruposCategorizados.length / initialData.length) * 100) : 0;
+
+  const conteoCategorias = {
+    "A1": initialData.filter(g => g.categoria_grupo === "A1").length,
+    "A": initialData.filter(g => g.categoria_grupo === "A").length,
+    "B": initialData.filter(g => g.categoria_grupo === "B").length,
+    "C": initialData.filter(g => g.categoria_grupo === "C").length,
+    "Rec.": initialData.filter(g => g.categoria_grupo === "Reconocido").length,
+  };
+
   return (
     <>
       <header className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
@@ -195,6 +208,47 @@ export function GruposClient({ initialData }: GruposClientProps) {
           </button>
         </div>
       </header>
+
+      {/* Mini Dashboard Categorización de Grupos */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm mb-6">
+        <div className="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
+          <div>
+            <h3 className="text-xl font-bold text-[var(--color-foreground)] tracking-tight">Clasificación Minciencias</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Resumen global de categorización</p>
+          </div>
+          <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-100 dark:border-slate-700/50">
+            <div className="text-center">
+              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{porcentajeCategorizados}%</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Categorizados</p>
+            </div>
+            <div className="w-px h-10 bg-slate-200 dark:bg-slate-700"></div>
+            <div className="text-center">
+              <p className="text-2xl font-bold text-[var(--color-foreground)]">{gruposCategorizados.length}/{initialData.length}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Grupos</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-4">
+          {Object.entries(conteoCategorias).map(([cat, count]) => {
+            if (count === 0) return null;
+            const percentage = gruposCategorizados.length > 0 ? (count / gruposCategorizados.length) * 100 : 0;
+            return (
+              <div key={cat} className="flex-1 min-w-[140px] bg-slate-50 dark:bg-slate-800/30 p-4 rounded-lg border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center relative overflow-hidden group">
+                <div 
+                  className="absolute bottom-0 left-0 w-full bg-blue-100 dark:bg-blue-900/30 transition-all duration-1000 ease-out" 
+                  style={{ height: `${percentage}%` }}
+                ></div>
+                <p className="text-3xl font-black text-[var(--color-foreground)] relative z-10 mb-1">{count}</p>
+                <div className="flex items-center gap-1.5 relative z-10">
+                  <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Cat. {cat}</p>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
 
       {/* Filter Bar */}
       <div className="flex flex-col md:flex-row gap-4 mb-6 bg-white dark:bg-slate-900 p-2 md:p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm items-center">
@@ -263,6 +317,12 @@ export function GruposClient({ initialData }: GruposClientProps) {
           )},
           { header: 'Acciones', accessor: (row) => (
             <div className="flex items-center gap-3">
+              <Link 
+                href={`/grupos/${row.id}`}
+                className="text-emerald-600 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300 font-semibold text-sm transition-colors"
+              >
+                Ver Detalles
+              </Link>
               <button 
                 onClick={() => handleOpenEdit(row.id)}
                 disabled={deletingId === row.id}

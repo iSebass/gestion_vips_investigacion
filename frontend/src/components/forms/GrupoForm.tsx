@@ -21,8 +21,10 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
     categoria_grupo: "",
     convocatoria_minciencias: "",
     url_grupo: "",
-    lineas_investigacion_str: "" // Manejamos esto como string separada por comas en el UI
+    lineas_investigacion: [] as string[]
   })
+
+  const [lineaToAdd, setLineaToAdd] = useState("")
 
   useEffect(() => {
     if (id) {
@@ -38,7 +40,7 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
             categoria_grupo: grupo.categoria_grupo || "",
             convocatoria_minciencias: grupo.convocatoria_minciencias || "",
             url_grupo: grupo.url_grupo || "",
-            lineas_investigacion_str: (grupo.lineas_investigacion || []).join(", ")
+            lineas_investigacion: grupo.lineas_investigacion || []
           })
         })
         .catch(err => {
@@ -48,6 +50,29 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
         .finally(() => setInitialLoading(false))
     }
   }, [id])
+
+  const handleAddLinea = () => {
+    const val = lineaToAdd.trim()
+    if (!val) return
+    if (!formData.lineas_investigacion.includes(val)) {
+      setFormData(prev => ({ ...prev, lineas_investigacion: [...prev.lineas_investigacion, val] }))
+    }
+    setLineaToAdd("")
+  }
+
+  const handleRemoveLinea = (linea: string) => {
+    setFormData(prev => ({
+      ...prev,
+      lineas_investigacion: prev.lineas_investigacion.filter(l => l !== linea)
+    }))
+  }
+
+  const handleLineaKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      handleAddLinea()
+    }
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -64,18 +89,13 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
     
     const method = id ? "PUT" : "POST"
 
-    const lineasArray = formData.lineas_investigacion_str
-      .split(',')
-      .map(s => s.trim())
-      .filter(s => s.length > 0)
-
     const payload = {
       codigo_minciencias: formData.codigo_minciencias,
       nombre_grupo: formData.nombre_grupo,
       categoria_grupo: formData.categoria_grupo,
       convocatoria_minciencias: formData.convocatoria_minciencias,
       url_grupo: formData.url_grupo,
-      lineas_investigacion: lineasArray
+      lineas_investigacion: formData.lineas_investigacion
     }
 
     try {
@@ -154,17 +174,45 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         <label className="text-sm font-medium">Líneas de Investigación</label>
-        <p className="text-xs text-gray-500 mb-1">Separe cada línea con una coma (,)</p>
-        <textarea 
-          name="lineas_investigacion_str" 
-          value={formData.lineas_investigacion_str} 
-          onChange={handleChange} 
-          rows={3}
-          placeholder="Inteligencia Artificial, Energías Renovables, Desarrollo de Software..."
-          className="flex w-full rounded-md border border-gray-200/20 bg-black/5 dark:bg-white/5 px-3 py-2 text-sm backdrop-blur-md placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-        />
+        
+        {formData.lineas_investigacion.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-2">
+            {formData.lineas_investigacion.map((linea, index) => (
+              <div key={index} className="flex items-center gap-1 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-3 py-1.5 rounded-lg text-sm border border-blue-200 dark:border-blue-800/50">
+                <span className="font-medium">{linea}</span>
+                <button 
+                  type="button" 
+                  onClick={() => handleRemoveLinea(linea)}
+                  className="ml-1 text-blue-400 hover:text-blue-600 dark:hover:text-blue-200 transition-colors"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="flex gap-2 items-center w-full">
+          <Input
+            value={lineaToAdd}
+            onChange={(e) => setLineaToAdd(e.target.value)}
+            onKeyDown={handleLineaKeyDown}
+            placeholder="Ej: Inteligencia Artificial (Presione Enter para añadir)"
+            className="flex-1"
+          />
+          <Button 
+            type="button" 
+            onClick={handleAddLinea}
+            disabled={!lineaToAdd.trim()}
+            className="shrink-0 h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700"
+          >
+            Añadir
+          </Button>
+        </div>
       </div>
 
       <div className="pt-4 flex justify-end gap-3">

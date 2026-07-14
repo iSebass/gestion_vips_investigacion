@@ -7,12 +7,16 @@ import InvestigadorForm from "@/components/forms/InvestigadorForm"
 import { useRouter, useSearchParams } from "next/navigation"
 import * as ExcelJS from "exceljs"
 import { saveAs } from "file-saver"
+import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts"
 
 interface InvestigadoresClientProps {
   initialData: any[]
+  estadisticasTipologias?: any[]
 }
 
-export function InvestigadoresClient({ initialData }: InvestigadoresClientProps) {
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#64748b']
+
+export function InvestigadoresClient({ initialData, estadisticasTipologias = [] }: InvestigadoresClientProps) {
   const router = useRouter()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<number | undefined>(undefined)
@@ -23,6 +27,7 @@ export function InvestigadoresClient({ initialData }: InvestigadoresClientProps)
   const [localSearch, setLocalSearch] = useState("")
   const [estadoFilter, setEstadoFilter] = useState<"todos" | "activos" | "inactivos">("todos")
   const [grupoFilter, setGrupoFilter] = useState("todos")
+  const [categoriaFilter, setCategoriaFilter] = useState("todas")
 
   const allGrupos = useMemo(() => {
     const gruposSet = new Set<string>()
@@ -32,6 +37,21 @@ export function InvestigadoresClient({ initialData }: InvestigadoresClientProps)
       }
     })
     return Array.from(gruposSet).sort()
+  }, [initialData])
+
+  const allCategorias = useMemo(() => {
+    const categoriasSet = new Set<string>([
+      "Investigador Emérito",
+      "Investigador Senior (IS)",
+      "Investigador Asociado (I)",
+      "Investigador Junior (IJ)",
+      "No categorizado"
+    ])
+    initialData.forEach(inv => {
+      const cat = inv.categoria_minciencias
+      if (cat) categoriasSet.add(cat)
+    })
+    return Array.from(categoriasSet).sort()
   }, [initialData])
 
   const filteredData = useMemo(() => {
@@ -53,9 +73,34 @@ export function InvestigadoresClient({ initialData }: InvestigadoresClientProps)
         if (!inv.grupos || !inv.grupos.includes(grupoFilter)) return false
       }
       
+      // 4. Categoría filter
+      if (categoriaFilter !== "todas") {
+        const cat = inv.categoria_minciencias || "No categorizado"
+        if (cat !== categoriaFilter) return false
+      }
+
       return true
     })
-  }, [initialData, searchTerm, localSearch, estadoFilter, grupoFilter])
+  }, [initialData, searchTerm, localSearch, estadoFilter, grupoFilter, categoriaFilter])
+
+  const conteoCategorias = useMemo(() => {
+    const counts: Record<string, number> = {
+      'Investigador Emérito': 0,
+      'Investigador Senior (IS)': 0,
+      'Investigador Asociado (I)': 0,
+      'Investigador Junior (IJ)': 0,
+      'No categorizado': 0
+    }
+    initialData.forEach(inv => {
+      const cat = inv.categoria_minciencias || 'No categorizado'
+      if (counts[cat] !== undefined) {
+        counts[cat]++
+      } else {
+        counts[cat] = 1
+      }
+    })
+    return counts
+  }, [initialData])
 
   const handleOpenCreate = () => {
     setSelectedId(undefined)
@@ -249,9 +294,62 @@ export function InvestigadoresClient({ initialData }: InvestigadoresClientProps)
         </div>
       </header>
 
+      {/* Dashboard Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        {/* Categorías */}
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+           <h3 className="text-lg font-bold text-[var(--color-foreground)] mb-4">Clasificación Minciencias</h3>
+           <div className="flex flex-wrap gap-4">
+             {Object.entries(conteoCategorias).map(([cat, count]) => {
+               if (count === 0) return null;
+               return (
+                 <div key={cat} className="flex-1 min-w-[140px] bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-xl p-4 flex flex-col justify-center items-center text-center">
+                   <p className="text-3xl font-black text-blue-600 dark:text-blue-400 mb-1">{count}</p>
+                   <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                     {cat === "No categorizado" ? cat : `Cat. ${cat}`}
+                   </p>
+                 </div>
+               )
+             })}
+           </div>
+        </div>
+        
+        {/* Tipologías Globales */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col">
+           <h3 className="text-lg font-bold text-[var(--color-foreground)] mb-2">Producción Global por Tipología</h3>
+           <div className="flex-1 min-h-[220px] flex items-center justify-center">
+             {estadisticasTipologias.length > 0 ? (
+               <ResponsiveContainer width="100%" height="100%">
+                 <PieChart>
+                   <Pie
+                     data={estadisticasTipologias}
+                     cx="50%"
+                     cy="50%"
+                     innerRadius={50}
+                     outerRadius={80}
+                     paddingAngle={5}
+                     dataKey="cantidad"
+                     nameKey="tipologia"
+                   >
+                     {estadisticasTipologias.map((entry, index) => (
+                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                     ))}
+                   </Pie>
+                   <Tooltip 
+                     contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                   />
+                 </PieChart>
+               </ResponsiveContainer>
+             ) : (
+                <div className="text-slate-500 text-sm">No hay datos de productos.</div>
+             )}
+           </div>
+        </div>
+      </div>
+
       {/* Filter Bar */}
-      <div className="flex flex-col md:flex-row gap-4 mb-6 bg-white dark:bg-slate-900 p-2 md:p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm items-center">
-        <div className="flex-1 w-full relative">
+      <div className="flex flex-col lg:flex-row flex-wrap gap-4 mb-6 bg-white dark:bg-slate-900 p-2 md:p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm items-center">
+        <div className="flex-1 w-full relative min-w-[280px]">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
@@ -297,6 +395,23 @@ export function InvestigadoresClient({ initialData }: InvestigadoresClientProps)
               <option value="todos">Todos los grupos</option>
               {allGrupos.map(g => (
                 <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
+            <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+
+          {/* Select for Categoría */}
+          <div className="relative">
+            <select 
+              value={categoriaFilter}
+              onChange={(e) => setCategoriaFilter(e.target.value)}
+              className="appearance-none bg-slate-100 dark:bg-slate-800/80 border-none rounded-xl py-2 pl-4 pr-10 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer text-slate-700 dark:text-slate-200 transition-colors"
+            >
+              <option value="todas">Todas las categorías</option>
+              {allCategorias.map(cat => (
+                <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
             <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">

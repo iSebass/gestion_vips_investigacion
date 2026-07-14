@@ -32,9 +32,9 @@ export default function InvestigadorForm({ id, onSuccess }: InvestigadorFormProp
 
   const CATEGORIAS_MINCIENCIAS = [
     "Investigador Emérito",
-    "Investigador Sénior",
-    "Investigador Asociado",
-    "Investigador Junior",
+    "Investigador Senior (IS)",
+    "Investigador Asociado (I)",
+    "Investigador Junior (IJ)",
     "Investigador en formación",
     "No categorizado"
   ];

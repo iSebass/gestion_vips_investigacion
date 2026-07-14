@@ -1,14 +1,15 @@
 from fastapi import FastAPI, HTTPException
 from typing import List
-from sqlmodel import select
+from sqlmodel import select, func
 
 # Importaciones de nuestra base de datos y modelos
 from database import SessionDep
-from models import Investigador, GrupoInvestigacion, ProductoBase, Tipologia, Subtipologia
+from models import Investigador, GrupoInvestigacion, ProductoBase, Tipologia, Subtipologia, InvestigadorGrupo, GrupoProducto, AutorProducto
 from schemas import (
     InvestigadorCreate, InvestigadorRead,
     GrupoInvestigacionCreate, GrupoInvestigacionRead,
-    ProductoCreate, ProductoRead, ProductoDetailRead, TipologiaRead
+    ProductoCreate, ProductoRead, ProductoDetailRead, TipologiaRead,
+    InvestigadorTopRead, TipologiaStatsRead, GrupoDashboardResponse
 )
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -56,6 +57,27 @@ def crear_investigador(investigador: InvestigadorCreate, session: SessionDep):
     session.commit()
     session.refresh(db_investigador)
     return db_investigador
+
+# ==========================================
+# ENDPOINTS: ESTADISTICAS
+# ==========================================
+
+@app.get("/api/estadisticas/productos-tipologia", response_model=List[TipologiaStatsRead], tags=["Estadisticas"])
+def obtener_estadisticas_tipologia(session: SessionDep):
+    statement = (
+        select(Tipologia.codigo, func.count(ProductoBase.id))
+        .join(Subtipologia, ProductoBase.subtipologia_id == Subtipologia.id, isouter=True)
+        .join(Tipologia, Subtipologia.tipologia_id == Tipologia.id, isouter=True)
+        .group_by(Tipologia.codigo)
+    )
+    results = session.exec(statement).all()
+    
+    stats = []
+    for row in results:
+        tipo = row[0] if row[0] else "Otros"
+        stats.append(TipologiaStatsRead(tipologia=tipo, cantidad=row[1]))
+        
+    return stats
 
 from sqlalchemy.orm import selectinload
 
@@ -191,6 +213,151 @@ def obtener_grupo_por_id(grupo_id: int, session: SessionDep):
         url_grupo=db_grupo.url_minciencias,
         lineas_investigacion=db_grupo.lineas_de_investigacion or []
     )
+
+from typing import Optional
+
+@app.get("/api/grupos/{grupo_id}/dashboard", response_model=GrupoDashboardResponse, tags=["Grupos"])
+def obtener_dashboard_grupo(
+    grupo_id: int, 
+    session: SessionDep,
+    year_start: Optional[int] = None,
+    year_end: Optional[int] = None
+):
+    db_grupo = session.exec(
+        select(GrupoInvestigacion)
+        .where(GrupoInvestigacion.id == grupo_id)
+        .options(
+            selectinload(GrupoInvestigacion.investigadores).selectinload(Investigador.institucion),
+            selectinload(GrupoInvestigacion.investigadores).selectinload(Investigador.grupos)
+        )
+    ).first()
+
+    if not db_grupo:
+        raise HTTPException(status_code=404, detail="Grupo no encontrado")
+    
+    grupo_info = GrupoInvestigacionRead(
+        id=db_grupo.id,
+        codigo_minciencias=db_grupo.codigo_grupo,
+        nombre_grupo=db_grupo.nombre,
+        categoria_grupo=db_grupo.categoria,
+        convocatoria_minciencias=db_grupo.convocatoria,
+        url_grupo=db_grupo.url_minciencias,
+        lineas_investigacion=db_grupo.lineas_de_investigacion or []
+    )
+
+    # Investigadores del grupo
+    investigadores = []
+    investigadores_top_dict = {}
+    for inv in db_grupo.investigadores:
+        institucion = inv.institucion.nombre if inv.institucion else None
+        
+        grupos_ids = [g.id for g in inv.grupos if g.id is not None]
+        grupos_names = [g.nombre for g in inv.grupos]
+
+        investigadores.append(InvestigadorRead(
+            id=inv.id,
+            nombres=inv.nombres,
+            apellidos=inv.apellidos,
+            categoria_minciencias=inv.categoria,
+            tipo_vinculacion=inv.tipo_vinculacion_ie,
+            link_cvlac=inv.link_cvlac,
+            activo=inv.estado,
+            institucion=institucion,
+            grupos=grupos_names,
+            grupos_ids=grupos_ids
+        ))
+        investigadores_top_dict[inv.id] = {
+            "id": inv.id,
+            "nombres": inv.nombres,
+            "apellidos": inv.apellidos,
+            "total_productos": 0
+        }
+
+    # Productos del grupo (que están asociados vía GrupoProducto)
+    db_grupo_productos = session.exec(select(GrupoProducto).where(GrupoProducto.grupo_id == grupo_id)).all()
+    producto_ids = [gp.producto_id for gp in db_grupo_productos]
+    
+    total_productos = 0
+    
+    # Calcular Tipologías y contar productos por investigador
+    tipologias_dict = {}
+    produccion_ano_dict = {}
+    
+    if producto_ids:
+        # Eager load relationships to avoid N+1
+        all_productos = session.exec(
+            select(ProductoBase)
+            .where(ProductoBase.id.in_(producto_ids))
+            .options(
+                selectinload(ProductoBase.subtipologia).selectinload(Subtipologia.tipologia)
+            )
+        ).all()
+        
+        # Filtrar por año si es necesario
+        productos = []
+        for p in all_productos:
+            year_str = p.fecha_publicacion[:4] if p.fecha_publicacion else None
+            p_year = int(year_str) if year_str and year_str.isdigit() else None
+            
+            if year_start is not None and (p_year is None or p_year < year_start):
+                continue
+            if year_end is not None and (p_year is None or p_year > year_end):
+                continue
+                
+            productos.append(p)
+            
+        total_productos = len(productos)
+        
+        # Batch load all authors only for filtered products
+        filtered_p_ids = [p.id for p in productos]
+        if filtered_p_ids:
+            all_autores = session.exec(select(AutorProducto).where(AutorProducto.producto_id.in_(filtered_p_ids))).all()
+            autores_por_producto = {}
+            for ap in all_autores:
+                if ap.producto_id not in autores_por_producto:
+                    autores_por_producto[ap.producto_id] = []
+                autores_por_producto[ap.producto_id].append(ap.investigador_id)
+
+            for prod in productos:
+                # Tipología
+                if prod.subtipologia and prod.subtipologia.tipologia:
+                    tipo_nombre = prod.subtipologia.tipologia.codigo
+                else:
+                    tipo_nombre = "Otros"
+                tipologias_dict[tipo_nombre] = tipologias_dict.get(tipo_nombre, 0) + 1
+                
+                # Año
+                if prod.fecha_publicacion:
+                    year = prod.fecha_publicacion[:4]
+                    if year.isdigit():
+                        produccion_ano_dict[year] = produccion_ano_dict.get(year, 0) + 1
+                
+                # Autores del producto (from memory mapping)
+                autores_ids = autores_por_producto.get(prod.id, [])
+                for a_id in autores_ids:
+                    if a_id in investigadores_top_dict:
+                        investigadores_top_dict[a_id]["total_productos"] += 1
+
+    estadisticas_tipologias = [{"tipologia": k, "cantidad": v} for k, v in tipologias_dict.items()]
+    
+    # Sort and map produccion por año
+    produccion_por_ano = [{"anio": k, "cantidad": v} for k, v in sorted(produccion_ano_dict.items())]
+    
+    # Sort top investigadores
+    top_list = list(investigadores_top_dict.values())
+    top_list.sort(key=lambda x: x["total_productos"], reverse=True)
+    top_10 = top_list[:10]
+
+    return GrupoDashboardResponse(
+        grupo=grupo_info,
+        total_investigadores=len(investigadores),
+        total_productos=total_productos,
+        investigadores=investigadores,
+        top_investigadores=top_10,
+        estadisticas_tipologias=estadisticas_tipologias,
+        produccion_por_ano=produccion_por_ano
+    )
+
 
 @app.put("/api/grupos/{grupo_id}", response_model=GrupoInvestigacionRead, tags=["Grupos"])
 def actualizar_grupo(grupo_id: int, grupo_in: GrupoInvestigacionCreate, session: SessionDep):

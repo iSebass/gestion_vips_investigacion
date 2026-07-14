@@ -26,6 +26,18 @@ export default async function DashboardPage() {
 
   const investigadoresActivos = investigadores.filter(i => i.activo).length;
 
+  const categoriasValidas = ["A1", "A", "B", "C", "Reconocido"];
+  const gruposCategorizados = grupos.filter(g => categoriasValidas.includes(g.categoria_grupo));
+  const porcentajeCategorizados = grupos.length > 0 ? Math.round((gruposCategorizados.length / grupos.length) * 100) : 0;
+
+  const conteoCategorias = {
+    "A1": grupos.filter(g => g.categoria_grupo === "A1").length,
+    "A": grupos.filter(g => g.categoria_grupo === "A").length,
+    "B": grupos.filter(g => g.categoria_grupo === "B").length,
+    "C": grupos.filter(g => g.categoria_grupo === "C").length,
+    "Rec.": grupos.filter(g => g.categoria_grupo === "Reconocido").length, // Rec. para abreviar Reconocido en UI
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <header>
@@ -66,6 +78,48 @@ export default async function DashboardPage() {
           value={0} 
           icon={<Target className="text-primary" size={24} />} 
         />
+      </div>
+
+      {/* Mini Dashboard Categorización de Grupos */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+        <div className="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
+          <div>
+            <h3 className="text-xl font-bold text-[var(--color-foreground)] tracking-tight">Clasificación Minciencias</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Resumen de categorización de grupos de investigación</p>
+          </div>
+          <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-100 dark:border-slate-700/50">
+            <div className="text-center">
+              <p className="text-2xl font-bold text-primary">{porcentajeCategorizados}%</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Categorizados</p>
+            </div>
+            <div className="w-px h-10 bg-slate-200 dark:bg-slate-700"></div>
+            <div className="text-center">
+              <p className="text-2xl font-bold text-[var(--color-foreground)]">{gruposCategorizados.length}/{grupos.length}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Grupos</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-4">
+          {Object.entries(conteoCategorias).map(([cat, count]) => {
+            if (count === 0) return null;
+            const percentage = gruposCategorizados.length > 0 ? (count / gruposCategorizados.length) * 100 : 0;
+            return (
+              <div key={cat} className="flex-1 min-w-[140px] bg-slate-50 dark:bg-slate-800/30 p-4 rounded-lg border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center relative overflow-hidden group">
+                {/* Background bar proportional to its share of categorized groups */}
+                <div 
+                  className="absolute bottom-0 left-0 w-full bg-primary/10 dark:bg-primary/20 transition-all duration-1000 ease-out" 
+                  style={{ height: `${percentage}%` }}
+                ></div>
+                <p className="text-3xl font-black text-[var(--color-foreground)] relative z-10 mb-1">{count}</p>
+                <div className="flex items-center gap-1.5 relative z-10">
+                  <span className="w-2 h-2 rounded-full bg-primary"></span>
+                  <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Cat. {cat}</p>
+                </div>
+              </div>
+            )
+          })}
+        </div>
       </div>
 
       {/* Quick Tables Row */}

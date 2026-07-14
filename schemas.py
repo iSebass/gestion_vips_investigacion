@@ -82,3 +82,29 @@ class TipologiaRead(BaseModel):
     codigo: str
     nombre: str
     subtipologias: List[SubtipologiaRead] = []
+
+# ==========================================
+# SCHEMAS PARA DASHBOARD DE GRUPO
+# ==========================================
+class InvestigadorTopRead(BaseModel):
+    id: int
+    nombres: str
+    apellidos: str
+    total_productos: int
+
+class TipologiaStatsRead(BaseModel):
+    tipologia: str
+    cantidad: int
+
+class ProduccionAnoRead(BaseModel):
+    anio: str
+    cantidad: int
+
+class GrupoDashboardResponse(BaseModel):
+    grupo: GrupoInvestigacionRead
+    total_investigadores: int
+    total_productos: int
+    investigadores: List[InvestigadorRead]
+    top_investigadores: List[InvestigadorTopRead]
+    estadisticas_tipologias: List[TipologiaStatsRead]
+    produccion_por_ano: List[ProduccionAnoRead]
