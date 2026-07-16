@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Users, Building2, FileText, Settings, BarChart2 } from 'lucide-react';
+import { Home, Users, Building2, FileText, Settings, BarChart2, FolderOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navigation = [
@@ -11,6 +11,7 @@ const navigation = [
   { name: 'Investigadores', href: '/investigadores', icon: Users },
   { name: 'Grupos', href: '/grupos', icon: Building2 },
   { name: 'Productos', href: '/productos', icon: FileText },
+  { name: 'Convocatorias Internas', href: '/convocatorias', icon: FolderOpen },
   { name: 'Reportes', href: '/reportes', icon: BarChart2 },
   { name: 'Configuración', href: '/configuracion', icon: Settings },
 ];

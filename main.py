@@ -4,26 +4,28 @@ from sqlmodel import select, func
 
 # Importaciones de nuestra base de datos y modelos
 from database import SessionDep
-from models import Investigador, GrupoInvestigacion, ProductoBase, Tipologia, Subtipologia, InvestigadorGrupo, GrupoProducto, AutorProducto
+from models import Investigador, GrupoInvestigacion, ProductoBase, Tipologia, Subtipologia, InvestigadorGrupo, GrupoProducto, AutorProducto, ProyectoInterno, Entregable, ConvocatoriaBase
 from schemas import (
     InvestigadorCreate, InvestigadorRead,
     GrupoInvestigacionCreate, GrupoInvestigacionRead,
     ProductoCreate, ProductoRead, ProductoDetailRead, TipologiaRead,
-    InvestigadorTopRead, TipologiaStatsRead, GrupoDashboardResponse
+    InvestigadorTopRead, TipologiaStatsRead, ProduccionAnoRead, GrupoDashboardResponse, InvestigadorDashboardResponse,
+    ProyectoInternoCreate, ProyectoInternoRead, ProyectoInternoUpdate, EntregableCreate, EntregableRead,
+    ConvocatoriaCreate, ConvocatoriaRead, ConvocatoriaUpdate, EntregableUpdate
 )
 
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="API Gestión Investigativa VIPS",
-    description="Backend refactorizado con FastAPI, SQLModel y Supabase",
-    version="2.0.0"
+    description="API para la gestión de investigadores, grupos y producción científica en la plataforma VIPS",
+    version="1.0.0"
 )
 
-# Configurar CORS para permitir que el frontend de Next.js se conecte
+# Configuración de CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -34,10 +36,10 @@ def read_root():
     return {"mensaje": "API VIPS en línea. Ve a /docs para ver la documentación interactiva."}
 
 # ==========================================
-# ENDPOINTS: INVESTIGADORES
+# RUTAS DE INVESTIGADORES
 # ==========================================
 
-@app.post("/api/investigadores", tags=["Investigadores"])
+@app.post("/api/investigadores", response_model=InvestigadorRead, tags=["Investigadores"])
 def crear_investigador(investigador: InvestigadorCreate, session: SessionDep):
     db_investigador = Investigador(
         nombres=investigador.nombres,
@@ -121,6 +123,124 @@ def obtener_investigador_por_id(investigador_id: int, session: SessionDep):
         grupos_ids=[g.id for g in db_investigador.grupos if g.id is not None],
         institucion=db_investigador.institucion.nombre if db_investigador.institucion else None
     )
+
+@app.get("/api/investigadores/{investigador_id}/dashboard", tags=["Investigadores"])
+def obtener_dashboard_investigador(
+    investigador_id: int, 
+    session: SessionDep,
+    year_start: Optional[int] = None,
+    year_end: Optional[int] = None
+):
+    import traceback
+    try:
+        from sqlalchemy.orm import selectinload
+        db_investigador = session.exec(
+            select(Investigador)
+            .where(Investigador.id == investigador_id)
+            .options(
+                selectinload(Investigador.institucion),
+                selectinload(Investigador.grupos)
+            )
+        ).first()
+
+        if not db_investigador:
+            raise HTTPException(status_code=404, detail="Investigador no encontrado")
+            
+        investigador_info = InvestigadorRead(
+            id=db_investigador.id,
+            nombres=db_investigador.nombres,
+            apellidos=db_investigador.apellidos,
+            categoria_minciencias=db_investigador.categoria,
+            tipo_vinculacion=db_investigador.tipo_vinculacion_ie,
+            link_cvlac=db_investigador.link_cvlac,
+            activo=(db_investigador.estado == "Activo" if hasattr(db_investigador, "estado") else True),
+            grupos=[g.nombre for g in db_investigador.grupos],
+            grupos_ids=[g.id for g in db_investigador.grupos if g.id is not None],
+            institucion=db_investigador.institucion.nombre if db_investigador.institucion else None
+        )
+
+        db_autores = session.exec(select(AutorProducto).where(AutorProducto.investigador_id == investigador_id)).all()
+        producto_ids = [ap.producto_id for ap in db_autores]
+
+        db_productos = []
+        if producto_ids:
+            db_productos = session.exec(
+                select(ProductoBase)
+                .where(ProductoBase.id.in_(producto_ids))
+                .options(selectinload(ProductoBase.subtipologia).selectinload(Subtipologia.tipologia))
+            ).all()
+
+        productos_filtrados = []
+        for p in db_productos:
+            year = None
+            if p.fecha_publicacion:
+                try:
+                    year = int(str(p.fecha_publicacion)[:4])
+                except ValueError:
+                    pass
+            
+            if year_start and year and year < year_start:
+                continue
+            if year_end and year and year > year_end:
+                continue
+            
+            p._extracted_year = str(year) if year else "Sin Año"
+            productos_filtrados.append(p)
+
+        productos_leidos = []
+        for p in productos_filtrados:
+            tipologia_nombre = "Sin clasificar"
+            subtipologia_nombre = None
+            if p.subtipologia:
+                subtipologia_nombre = p.subtipologia.nombre
+                if p.subtipologia.tipologia:
+                    tipologia_nombre = p.subtipologia.tipologia.nombre
+            
+            from datetime import datetime
+            productos_leidos.append(ProductoRead(
+                id=p.id,
+                titulo=p.titulo,
+                fecha_publicacion=p.fecha_publicacion,
+                url_soporte=p.url_soporte,
+                subtipologia_id=p.subtipologia_id,
+                estado="Registrado",
+                fecha_registro=datetime.now(),
+                tipologia=tipologia_nombre,
+                subtipologia=subtipologia_nombre
+            ))
+
+        from collections import defaultdict
+        tipo_count = defaultdict(int)
+        for p in productos_leidos:
+            tipo = p.tipologia or "Sin clasificar"
+            tipo_count[tipo] += 1
+            
+        estadisticas_tipologias = [
+            TipologiaStatsRead(tipologia=k, cantidad=v)
+            for k, v in tipo_count.items()
+        ]
+        estadisticas_tipologias.sort(key=lambda x: x.cantidad, reverse=True)
+
+        year_count = defaultdict(int)
+        for p in productos_filtrados:
+            year_count[p._extracted_year] += 1
+            
+        produccion_por_ano = [
+            ProduccionAnoRead(anio=k, cantidad=v)
+            for k, v in sorted(year_count.items()) if k != "Sin Año"
+        ]
+        if "Sin Año" in year_count:
+            produccion_por_ano.append(ProduccionAnoRead(anio="Sin Año", cantidad=year_count["Sin Año"]))
+
+        return InvestigadorDashboardResponse(
+            investigador=investigador_info,
+            total_productos=len(productos_filtrados),
+            estadisticas_tipologias=estadisticas_tipologias,
+            produccion_por_ano=produccion_por_ano,
+            productos=productos_leidos
+        )
+    except Exception as e:
+        return {"detail": traceback.format_exc()}
 
 @app.delete("/api/investigadores/{investigador_id}", tags=["Investigadores"])
 def eliminar_investigador(investigador_id: int, session: SessionDep):
@@ -447,6 +567,14 @@ def crear_producto(producto: ProductoCreate, session: SessionDep):
     session.commit()
     session.refresh(db_producto)
 
+    # 1.5 Vincular a entregable si existe
+    if producto.entregable_id:
+        db_entregable = session.get(Entregable, producto.entregable_id)
+        if db_entregable:
+            db_entregable.estado = "Entregado"
+            db_entregable.producto_id = db_producto.id
+            session.add(db_entregable)
+
     # 2. Relaciones con Grupos
     for grupo_id in producto.grupos:
         rel_grupo = GrupoProducto(producto_id=db_producto.id, grupo_id=grupo_id)
@@ -737,3 +865,283 @@ def obtener_tipologias(session: SessionDep):
     from sqlalchemy.orm import selectinload
     query = select(Tipologia).options(selectinload(Tipologia.subtipologias))
     return session.exec(query).all()
+
+# ==========================================
+# ENDPOINTS: GESTIÓN INTERNA (CONVOCATORIAS)
+# ==========================================
+
+@app.get("/api/convocatorias", response_model=List[ConvocatoriaRead], tags=["Convocatorias"])
+def obtener_convocatorias(session: SessionDep):
+    from sqlalchemy.orm import selectinload
+    query = select(ConvocatoriaBase).options(selectinload(ConvocatoriaBase.proyectos).selectinload(ProyectoInterno.entregables))
+    db_convs = session.exec(query).all()
+    result = []
+    for c in db_convs:
+        result.append(ConvocatoriaRead(
+            id=c.id,
+            nombre=c.nombre,
+            anio=c.anio,
+            activa=c.activa,
+            proyectos=[ProyectoInternoRead(
+                id=p.id,
+                radicado=p.radicado,
+                nombre_proyecto=p.nombre_proyecto,
+                fecha_apertura=p.fecha_apertura,
+                convocatoria_id=p.convocatoria_id,
+                entregables=[EntregableRead(
+                    id=e.id,
+                    proyecto_id=e.proyecto_id,
+                    descripcion=e.descripcion,
+                    fecha_pactada=e.fecha_pactada,
+                    estado=e.estado,
+                    producto_id=e.producto_id
+                ) for e in p.entregables]
+            ) for p in c.proyectos]
+        ))
+    return result
+
+@app.post("/api/convocatorias", tags=["Convocatorias"])
+def crear_convocatoria(convocatoria: ConvocatoriaCreate, session: SessionDep):
+    db_conv = ConvocatoriaBase(
+        nombre=convocatoria.nombre,
+        anio=convocatoria.anio,
+        activa=convocatoria.activa
+    )
+    session.add(db_conv)
+    session.commit()
+    session.refresh(db_conv)
+    return db_conv
+
+@app.put("/api/convocatorias/{convocatoria_id}", response_model=ConvocatoriaRead, tags=["Convocatorias"])
+def actualizar_convocatoria(convocatoria_id: int, convocatoria: ConvocatoriaUpdate, session: SessionDep):
+    db_conv = session.get(ConvocatoriaBase, convocatoria_id)
+    if not db_conv:
+        raise HTTPException(status_code=404, detail="Convocatoria no encontrada")
+    
+    update_data = convocatoria.dict(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(db_conv, key, value)
+        
+    session.add(db_conv)
+    session.commit()
+    session.refresh(db_conv)
+    
+    # Return it populated
+    from sqlalchemy.orm import selectinload
+    query = select(ConvocatoriaBase).where(ConvocatoriaBase.id == convocatoria_id).options(selectinload(ConvocatoriaBase.proyectos).selectinload(ProyectoInterno.entregables))
+    db_conv_full = session.exec(query).first()
+    
+    return ConvocatoriaRead(
+        id=db_conv_full.id,
+        nombre=db_conv_full.nombre,
+        anio=db_conv_full.anio,
+        activa=db_conv_full.activa,
+        proyectos=[ProyectoInternoRead(
+            id=p.id,
+            radicado=p.radicado,
+            nombre_proyecto=p.nombre_proyecto,
+            fecha_apertura=p.fecha_apertura,
+            convocatoria_id=p.convocatoria_id,
+            entregables=[EntregableRead(
+                id=e.id,
+                proyecto_id=e.proyecto_id,
+                descripcion=e.descripcion,
+                fecha_pactada=e.fecha_pactada,
+                estado=e.estado,
+                producto_id=e.producto_id
+            ) for e in p.entregables]
+        ) for p in db_conv_full.proyectos]
+    )
+
+@app.delete("/api/convocatorias/{convocatoria_id}", tags=["Convocatorias"])
+def eliminar_convocatoria(convocatoria_id: int, session: SessionDep):
+    db_conv = session.get(ConvocatoriaBase, convocatoria_id)
+    if not db_conv:
+        raise HTTPException(status_code=404, detail="Convocatoria no encontrada")
+    session.delete(db_conv)
+    session.commit()
+    return {"ok": True}
+
+@app.get("/api/convocatorias/{convocatoria_id}", response_model=ConvocatoriaRead, tags=["Convocatorias"])
+def obtener_convocatoria_por_id(convocatoria_id: int, session: SessionDep):
+    from sqlalchemy.orm import selectinload
+    query = select(ConvocatoriaBase).where(ConvocatoriaBase.id == convocatoria_id).options(selectinload(ConvocatoriaBase.proyectos).selectinload(ProyectoInterno.entregables))
+    db_conv = session.exec(query).first()
+    if not db_conv:
+        raise HTTPException(status_code=404, detail="Convocatoria no encontrada")
+        
+    return ConvocatoriaRead(
+        id=db_conv.id,
+        nombre=db_conv.nombre,
+        anio=db_conv.anio,
+        activa=db_conv.activa,
+        proyectos=[ProyectoInternoRead(
+            id=p.id,
+            radicado=p.radicado,
+            nombre_proyecto=p.nombre_proyecto,
+            fecha_apertura=p.fecha_apertura,
+            convocatoria_id=p.convocatoria_id,
+            entregables=[EntregableRead(
+                id=e.id,
+                proyecto_id=e.proyecto_id,
+                descripcion=e.descripcion,
+                fecha_pactada=e.fecha_pactada,
+                estado=e.estado,
+                producto_id=e.producto_id
+            ) for e in p.entregables]
+        ) for p in db_conv.proyectos]
+    )
+
+@app.get("/api/proyectos", response_model=List[ProyectoInternoRead], tags=["Convocatorias"])
+def obtener_proyectos(session: SessionDep):
+    from sqlalchemy.orm import selectinload
+    query = select(ProyectoInterno).options(selectinload(ProyectoInterno.entregables))
+    db_proyectos = session.exec(query).all()
+    result = []
+    for p in db_proyectos:
+        result.append(ProyectoInternoRead(
+            id=p.id,
+            radicado=p.radicado,
+            nombre_proyecto=p.nombre_proyecto,
+            fecha_apertura=p.fecha_apertura,
+            convocatoria_id=p.convocatoria_id,
+            entregables=[EntregableRead(
+                id=e.id,
+                proyecto_id=e.proyecto_id,
+                descripcion=e.descripcion,
+                fecha_pactada=e.fecha_pactada,
+                estado=e.estado,
+                producto_id=e.producto_id
+            ) for e in p.entregables]
+        ))
+    return result
+
+@app.post("/api/proyectos", tags=["Convocatorias"])
+def crear_proyecto(proyecto: ProyectoInternoCreate, session: SessionDep):
+    db_proyecto = ProyectoInterno(
+        radicado=proyecto.radicado,
+        nombre_proyecto=proyecto.nombre_proyecto,
+        fecha_apertura=proyecto.fecha_apertura,
+        convocatoria_id=proyecto.convocatoria_id
+    )
+    session.add(db_proyecto)
+    session.commit()
+    session.refresh(db_proyecto)
+    return db_proyecto
+
+@app.get("/api/proyectos/{proyecto_id}", response_model=ProyectoInternoRead, tags=["Convocatorias"])
+def obtener_proyecto_por_id(proyecto_id: int, session: SessionDep):
+    from sqlalchemy.orm import selectinload
+    query = select(ProyectoInterno).where(ProyectoInterno.id == proyecto_id).options(selectinload(ProyectoInterno.entregables))
+    db_proyecto = session.exec(query).first()
+    if not db_proyecto:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+        
+    return ProyectoInternoRead(
+        id=db_proyecto.id,
+        radicado=db_proyecto.radicado,
+        nombre_proyecto=db_proyecto.nombre_proyecto,
+        fecha_apertura=db_proyecto.fecha_apertura,
+        convocatoria_id=db_proyecto.convocatoria_id,
+        entregables=[EntregableRead(
+            id=e.id,
+            proyecto_id=e.proyecto_id,
+            descripcion=e.descripcion,
+            fecha_pactada=e.fecha_pactada,
+            estado=e.estado,
+            producto_id=e.producto_id
+        ) for e in db_proyecto.entregables]
+    )
+
+@app.put("/api/proyectos/{proyecto_id}", response_model=ProyectoInternoRead, tags=["Convocatorias"])
+def actualizar_proyecto(proyecto_id: int, proyecto: ProyectoInternoUpdate, session: SessionDep):
+    db_proyecto = session.get(ProyectoInterno, proyecto_id)
+    if not db_proyecto:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+    
+    update_data = proyecto.dict(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(db_proyecto, key, value)
+        
+    session.add(db_proyecto)
+    session.commit()
+    session.refresh(db_proyecto)
+    
+    from sqlalchemy.orm import selectinload
+    query = select(ProyectoInterno).where(ProyectoInterno.id == proyecto_id).options(selectinload(ProyectoInterno.entregables))
+    db_proyecto_full = session.exec(query).first()
+    
+    return ProyectoInternoRead(
+        id=db_proyecto_full.id,
+        radicado=db_proyecto_full.radicado,
+        nombre_proyecto=db_proyecto_full.nombre_proyecto,
+        fecha_apertura=db_proyecto_full.fecha_apertura,
+        convocatoria_id=db_proyecto_full.convocatoria_id,
+        entregables=[EntregableRead(
+            id=e.id,
+            proyecto_id=e.proyecto_id,
+            descripcion=e.descripcion,
+            fecha_pactada=e.fecha_pactada,
+            estado=e.estado,
+            producto_id=e.producto_id
+        ) for e in db_proyecto_full.entregables]
+    )
+
+@app.delete("/api/proyectos/{proyecto_id}", tags=["Convocatorias"])
+def eliminar_proyecto(proyecto_id: int, session: SessionDep):
+    db_proyecto = session.get(ProyectoInterno, proyecto_id)
+    if not db_proyecto:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+    session.delete(db_proyecto)
+    session.commit()
+    return {"ok": True}
+
+@app.post("/api/entregables", tags=["Convocatorias"])
+def crear_entregable(entregable: EntregableCreate, session: SessionDep):
+    db_entregable = Entregable(
+        proyecto_id=entregable.proyecto_id,
+        descripcion=entregable.descripcion,
+        fecha_pactada=entregable.fecha_pactada,
+        estado=entregable.estado,
+        producto_id=entregable.producto_id
+    )
+    session.add(db_entregable)
+    session.commit()
+    session.refresh(db_entregable)
+    return db_entregable
+
+@app.put("/api/entregables/{entregable_id}", response_model=EntregableRead, tags=["Convocatorias"])
+def actualizar_entregable(entregable_id: int, entregable: EntregableUpdate, session: SessionDep):
+    db_entregable = session.get(Entregable, entregable_id)
+    if not db_entregable:
+        raise HTTPException(status_code=404, detail="Entregable no encontrado")
+    
+    update_data = entregable.dict(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(db_entregable, key, value)
+        
+    session.add(db_entregable)
+    session.commit()
+    session.refresh(db_entregable)
+    return db_entregable
+
+@app.delete("/api/entregables/{entregable_id}", tags=["Convocatorias"])
+def eliminar_entregable(entregable_id: int, session: SessionDep):
+    db_entregable = session.get(Entregable, entregable_id)
+    if not db_entregable:
+        raise HTTPException(status_code=404, detail="Entregable no encontrado")
+    session.delete(db_entregable)
+    session.commit()
+    return {"ok": True}
+
+@app.get("/api/entregables", response_model=List[EntregableRead], tags=["Convocatorias"])
+def obtener_entregables(session: SessionDep):
+    db_entregables = session.exec(select(Entregable)).all()
+    return [EntregableRead(
+        id=e.id,
+        proyecto_id=e.proyecto_id,
+        descripcion=e.descripcion,
+        fecha_pactada=e.fecha_pactada,
+        estado=e.estado,
+        producto_id=e.producto_id
+    ) for e in db_entregables]

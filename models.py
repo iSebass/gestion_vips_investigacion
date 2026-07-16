@@ -106,11 +106,16 @@ class ProductoBase(SQLModel, table=True):
     titulo: str = Field(description="Título del Producto")
     fecha_publicacion: Optional[str] = Field(default=None, description="Año o fecha YYYY")
     nombre_proyecto_interno: Optional[str] = Field(default=None)
-    convocatoria_id: Optional[int] = Field(default=None, description="Opcional, futuro FK a convocatorias")
     url_soporte: Optional[str] = Field(default=None, description="Enlace público Drive")
     
     subtipologia_id: Optional[int] = Field(default=None, foreign_key="subtipologias.id")
     subtipologia: Optional[Subtipologia] = Relationship()
+
+    # Relación inversa a Entregable
+    entregable: Optional["Entregable"] = Relationship(
+        back_populates="producto",
+        sa_relationship_kwargs={"uselist": False}
+    )
 
 # ==========================================
 # 3.5 TABLA INTERMEDIA GRUPOS X PRODUCTO
@@ -249,3 +254,43 @@ class DpEventoCientifico(SQLModel, table=True):
     soporte_textual_complementario: Optional[str] = Field(default=None)
     doi: Optional[str] = Field(default=None)
     isbn: Optional[str] = Field(default=None)
+
+# ==========================================
+# FASE 6: GESTIÓN INTERNA (CONVOCATORIAS Y ENTREGABLES)
+# ==========================================
+class ConvocatoriaBase(SQLModel, table=True):
+    __tablename__ = "convocatorias"
+    
+    id: Optional[int] = Field(default=None, primary_key=True)
+    nombre: str = Field(description="Ej: Convocatoria Interna de Semilleros")
+    anio: int = Field(description="Ej: 2023")
+    activa: bool = Field(default=True)
+
+    proyectos: List["ProyectoInterno"] = Relationship(back_populates="convocatoria")
+
+class ProyectoInterno(SQLModel, table=True):
+    __tablename__ = "proyectos_internos"
+    
+    id: Optional[int] = Field(default=None, primary_key=True)
+    radicado: str = Field(unique=True, index=True)
+    nombre_proyecto: str
+    fecha_apertura: Optional[str] = Field(default=None)
+    
+    convocatoria_id: int = Field(default=1, foreign_key="convocatorias.id")
+    
+    convocatoria: Optional[ConvocatoriaBase] = Relationship(back_populates="proyectos")
+    entregables: List["Entregable"] = Relationship(back_populates="proyecto")
+
+class Entregable(SQLModel, table=True):
+    __tablename__ = "entregables"
+    
+    id: Optional[int] = Field(default=None, primary_key=True)
+    proyecto_id: int = Field(foreign_key="proyectos_internos.id")
+    descripcion: str
+    fecha_pactada: Optional[str] = Field(default=None)
+    estado: str = Field(default="Pendiente", description="Pendiente, Entregado, Vencido")
+    
+    producto_id: Optional[int] = Field(default=None, foreign_key="productos.id")
+    
+    proyecto: Optional[ProyectoInterno] = Relationship(back_populates="entregables")
+    producto: Optional[ProductoBase] = Relationship(back_populates="entregable")

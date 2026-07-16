@@ -24,6 +24,11 @@ export function ProductoForm({
   const [initialLoading, setInitialLoading] = useState(!!productoId)
   const [grupos, setGrupos] = useState<any[]>([])
   const [investigadores, setInvestigadores] = useState<any[]>([])
+  const [convocatorias, setConvocatorias] = useState<any[]>([])
+  const [selectedConvocatoria, setSelectedConvocatoria] = useState<string>("")
+  const [proyectos, setProyectos] = useState<any[]>([])
+  const [selectedProyecto, setSelectedProyecto] = useState<string>("")
+  const [entregables, setEntregables] = useState<any[]>([])
   
   // Data State
   const [baseData, setBaseData] = useState({
@@ -31,6 +36,7 @@ export function ProductoForm({
     fecha_publicacion: "",
     url_soporte: "",
     subtipologia_id: "",
+    entregable_id: "",
     grupos: [] as number[],
     autores: [] as number[]
   })
@@ -42,10 +48,22 @@ export function ProductoForm({
     // Fetch dependencies
     Promise.all([
       api.getGrupos(),
-      api.getInvestigadores()
-    ]).then(([g, inv]) => {
+      api.getInvestigadores(),
+      api.getConvocatorias(),
+      api.getEntregables().catch(() => [])
+    ]).then(([g, inv, conv, entr]) => {
       setGrupos(g)
       setInvestigadores(inv)
+      setConvocatorias(conv)
+      // Extract all projects from convocatorias for easier filtering
+      let allProyectos: any[] = []
+      conv.forEach((c: any) => {
+        if (c.proyectos) {
+          allProyectos = [...allProyectos, ...c.proyectos]
+        }
+      })
+      setProyectos(allProyectos)
+      setEntregables(entr.filter((e: any) => e.estado === 'Pendiente'))
     }).catch(console.error)
     
     if (productoId) {
@@ -56,6 +74,7 @@ export function ProductoForm({
             titulo: data.titulo || "",
             fecha_publicacion: data.fecha_publicacion || "",
             url_soporte: data.url_soporte || "",
+            entregable_id: "",
             subtipologia_id: data.subtipologia_id ? data.subtipologia_id.toString() : "",
             grupos: data.grupos || [],
             autores: data.autores || []
@@ -117,6 +136,7 @@ export function ProductoForm({
       titulo: baseData.titulo,
       fecha_publicacion: baseData.fecha_publicacion || null,
       url_soporte: baseData.url_soporte || null,
+      entregable_id: baseData.entregable_id ? parseInt(baseData.entregable_id) : null,
       subtipologia_id: parseInt(baseData.subtipologia_id),
       grupos: baseData.grupos,
       autores: baseData.autores,
@@ -190,14 +210,59 @@ export function ProductoForm({
             </div>
           </div>
           
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">URL de Soporte (Opcional)</label>
-            <Input 
-              type="url"
-              placeholder="https://..."
-              value={baseData.url_soporte}
-              onChange={e => setBaseData({ ...baseData, url_soporte: e.target.value })}
-            />
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Convocatoria Interna</label>
+                <select 
+                  className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-sm"
+                  value={selectedConvocatoria}
+                  onChange={e => {
+                    setSelectedConvocatoria(e.target.value)
+                    setSelectedProyecto("")
+                    setBaseData({ ...baseData, entregable_id: "" })
+                  }}
+                >
+                  <option value="">Seleccione convocatoria interna...</option>
+                  {convocatorias.map(c => (
+                    <option key={c.id} value={c.id}>[{c.anio}] {c.nombre}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Radicado</label>
+                <select 
+                  className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-sm disabled:opacity-50"
+                  value={selectedProyecto}
+                  onChange={e => {
+                    setSelectedProyecto(e.target.value)
+                    setBaseData({ ...baseData, entregable_id: "" })
+                  }}
+                  disabled={!selectedConvocatoria}
+                >
+                  <option value="">{selectedConvocatoria ? "Seleccione radicado..." : "Seleccione primero convocatoria interna..."}</option>
+                  {proyectos.filter(p => p.convocatoria_id.toString() === selectedConvocatoria).map(p => (
+                    <option key={p.id} value={p.id}>{p.radicado}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Entregable Asociado (Opcional)</label>
+              <select 
+                className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-sm disabled:opacity-50"
+                value={baseData.entregable_id}
+                onChange={e => setBaseData({ ...baseData, entregable_id: e.target.value })}
+                disabled={!selectedProyecto}
+              >
+                <option value="">{selectedProyecto ? "Seleccione entregable..." : "Seleccione primero proyecto..."}</option>
+                {entregables.filter(e => e.proyecto_id.toString() === selectedProyecto).map(e => (
+                  <option key={e.id} value={e.id}>{e.descripcion}</option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -231,6 +296,16 @@ export function ProductoForm({
           Detalles Específicos: {activeSubtipo?.nombre || 'Seleccione subtipología'}
         </h3>
         {renderSpecificFields()}
+      </div>
+
+      <div className="space-y-2 mb-6">
+        <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">URL de Soporte (Opcional)</label>
+        <Input 
+          type="url"
+          placeholder="https://..."
+          value={baseData.url_soporte}
+          onChange={e => setBaseData({ ...baseData, url_soporte: e.target.value })}
+        />
       </div>
 
       <div className="pt-6 flex justify-end gap-3 border-t border-slate-200 dark:border-slate-800">

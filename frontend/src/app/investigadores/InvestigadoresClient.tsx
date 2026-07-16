@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
+import Link from "next/link"
 import { DataTable } from "@/components/DataTable"
 import { Modal } from "@/components/ui/Modal"
 import InvestigadorForm from "@/components/forms/InvestigadorForm"
@@ -424,7 +425,11 @@ export function InvestigadoresClient({ initialData, estadisticasTipologias = [] 
       <DataTable 
         data={filteredData}
         columns={[
-          { header: 'Nombres', accessor: 'nombres' },
+          { header: 'Nombres', accessor: (row) => (
+            <Link href={`/investigadores/${row.id}`} className="text-primary hover:underline font-medium">
+              {row.nombres}
+            </Link>
+          ) },
           { header: 'Apellidos', accessor: 'apellidos' },
           { header: 'Grupos', accessor: (row) => row.grupos && row.grupos.length > 0 ? row.grupos.join(", ") : '-' },
           { header: 'Vinculación', accessor: (row) => row.tipo_vinculacion || '-' },

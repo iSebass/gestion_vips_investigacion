@@ -9,7 +9,7 @@ export function Sidebar() {
     { href: '/', label: 'Dashboard', icon: '📊' },
     { href: '/investigadores', label: 'Investigadores', icon: '👥' },
     { href: '/productos', label: 'Producción', icon: '📝' },
-    { href: '/convocatorias', label: 'Convocatorias', icon: '🎯' },
+    { href: '/convocatorias', label: 'Convocatorias Internas', icon: '🎯' },
   ];
 
   return (

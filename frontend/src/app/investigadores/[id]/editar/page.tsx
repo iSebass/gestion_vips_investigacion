@@ -1,7 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import InvestigadorForm from "@/components/forms/InvestigadorForm"
 
-export default function EditarInvestigadorPage({ params }: { params: { id: string } }) {
+export default async function EditarInvestigadorPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return (
     <div className="space-y-6">
       <div>

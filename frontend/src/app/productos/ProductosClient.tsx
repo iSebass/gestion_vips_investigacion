@@ -309,6 +309,7 @@ export function ProductosClient({ initialData, currentTipo, tipologias }: Produc
           setEditingProductId(null)
         }}
         title={`${editingProductId ? 'Editar' : 'Registrar'} Producto: ${activeTipologiaInfo?.short || ''}`}
+        maxWidth="max-w-4xl"
       >
         <ProductoForm 
           onSuccess={() => {

@@ -74,7 +74,7 @@ export default async function DashboardPage() {
           icon={<FileText className="text-primary" size={24} />} 
         />
         <MetricCard 
-          title="Convocatorias" 
+          title="Convocatorias Internas" 
           value={0} 
           icon={<Target className="text-primary" size={24} />} 
         />

@@ -58,6 +58,7 @@ class ProductoCreate(ProductoBaseSchema):
     grupos: List[int] = []
     autores: List[int] = []
     detalles_especificos: Dict[str, Any] = {}
+    entregable_id: Optional[int] = None
 
 class ProductoRead(ProductoBaseSchema):
     id: int
@@ -108,3 +109,68 @@ class GrupoDashboardResponse(BaseModel):
     top_investigadores: List[InvestigadorTopRead]
     estadisticas_tipologias: List[TipologiaStatsRead]
     produccion_por_ano: List[ProduccionAnoRead]
+
+class InvestigadorDashboardResponse(BaseModel):
+    investigador: InvestigadorRead
+    total_productos: int
+    estadisticas_tipologias: List[TipologiaStatsRead]
+    produccion_por_ano: List[ProduccionAnoRead]
+    productos: List[ProductoRead]
+
+# ==========================================
+# SCHEMAS PARA PROYECTOS INTERNOS Y ENTREGABLES
+# ==========================================
+class EntregableBase(BaseModel):
+    descripcion: str
+    fecha_pactada: Optional[str] = None
+    estado: str = "Pendiente"
+    producto_id: Optional[int] = None
+
+class EntregableCreate(EntregableBase):
+    proyecto_id: int
+
+class EntregableRead(EntregableBase):
+    id: int
+    proyecto_id: int
+
+class ProyectoInternoBase(BaseModel):
+    radicado: str
+    nombre_proyecto: str
+    fecha_apertura: Optional[str] = None
+    convocatoria_id: int
+
+class ProyectoInternoCreate(ProyectoInternoBase):
+    pass
+
+class ProyectoInternoUpdate(BaseModel):
+    radicado: Optional[str] = None
+    nombre_proyecto: Optional[str] = None
+    fecha_apertura: Optional[str] = None
+    convocatoria_id: Optional[int] = None
+
+class ProyectoInternoRead(ProyectoInternoBase):
+    id: int
+    entregables: List[EntregableRead] = []
+
+class ConvocatoriaBase(BaseModel):
+    nombre: str
+    anio: int
+    activa: bool = True
+
+class ConvocatoriaCreate(ConvocatoriaBase):
+    pass
+
+class ConvocatoriaRead(ConvocatoriaBase):
+    id: int
+    proyectos: List[ProyectoInternoRead] = []
+
+class ConvocatoriaUpdate(BaseModel):
+    nombre: Optional[str] = None
+    anio: Optional[int] = None
+    activa: Optional[bool] = None
+
+class EntregableUpdate(BaseModel):
+    descripcion: Optional[str] = None
+    fecha_pactada: Optional[str] = None
+    estado: Optional[str] = None
+    producto_id: Optional[int] = None

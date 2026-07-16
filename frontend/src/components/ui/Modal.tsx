@@ -8,15 +8,16 @@ interface ModalProps {
   onClose: () => void
   title: string
   children: React.ReactNode
+  maxWidth?: string
 }
 
-export function Modal({ isOpen, onClose, title, children }: ModalProps) {
+export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-2xl' }: ModalProps) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-auto rounded-xl border border-gray-200/20 bg-white dark:bg-zinc-950 p-6 shadow-2xl animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between mb-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200 p-4">
+      <div className={`relative w-full ${maxWidth} max-h-[90vh] overflow-auto rounded-xl border border-gray-200/20 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-2xl animate-in zoom-in-95 duration-200`}>
+        <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold">{title}</h2>
           <button
             onClick={onClose}
