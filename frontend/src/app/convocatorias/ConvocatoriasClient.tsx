@@ -71,7 +71,7 @@ export function ConvocatoriasClient({ initialData }: { initialData: any[] }) {
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert("Error al eliminar convocatoria. Asegúrate de que no tenga radicados asociados.");
+      alert("Error al eliminar convocatoria. Asegúrate de que no tenga proyectos asociados.");
     }
   };
 
@@ -172,7 +172,7 @@ export function ConvocatoriasClient({ initialData }: { initialData: any[] }) {
                 <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-between text-sm text-slate-500">
                   <div className="flex items-center gap-1.5">
                     <Folder className="h-4 w-4" />
-                    <span>{conv.proyectos?.length || 0} Radicados</span>
+                    <span>{conv.proyectos?.length || 0} Proyectos</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <div className={`h-2 w-2 rounded-full ${conv.activa ? 'bg-green-500' : 'bg-slate-400'}`}></div>

@@ -51,3 +51,13 @@ Desarrollo de una plataforma para administrar la producción investigativa y aca
 *En espera:* 
 *   **PASC (Apropiación Social):** Se trabajará una vez se defina el dataset final.
 *   **DP (Demás Productos):** El usuario se encuentra depurando el dataset, debido al gran volumen de columnas dispares (Emisora, ISBN, DOI, etc.). Se retomará la integración cuando este proceso manual finalice.
+
+### ✅ Fase 4: Frontend (React) e Integración de Google Drive
+**Estado:** Completado / En Iteración Constante
+**Detalles de lo realizado:**
+- **Formularios y Dashboard:** Se montó la estructura base del Frontend y formularios dinámicos para la carga de productos que cambian los campos requeridos según la Tipología/Subtipología seleccionada.
+- **Manejo de "Productos Adicionales":** Se implementó una lógica de backend para crear "Entregables Comodín" cuando un investigador sube un Producto Adicional (fuera de compromisos) pero asociado a un Radicado (Proyecto Interno). Esto permite mantener la integridad del modelo relacional.
+- **Google Drive Auth (Solución a Cuota de 0 bytes):**
+  - **Problema encontrado:** Las Cuentas de Servicio (Service Accounts) en el Google Workspace Institucional (`@uceva.edu.co`) no cuentan con cuota de almacenamiento individual (0 bytes), por lo que las subidas de archivos desde el bot lanzaban `HttpError 403: storageQuotaExceeded`.
+  - **Solución implementada:** Se migró de usar Cuenta de Servicio a usar **Autenticación OAuth 2.0 (App de Escritorio)**. El sistema autentica directamente a la cuenta del usuario/administrador vía `client_secret.json`, obteniendo el `token.json` persistente y subiendo archivos sin consumir cuota delegada, usando el Drive del propio usuario.
+  - **Nomenclatura de Archivos:** El backend renombra el archivo en el aire con el formato estándar `[TIPOLOGIA]-[RADICADO]-[AÑO].pdf` y guarda el link público en la base de datos (campo `url_soporte`).

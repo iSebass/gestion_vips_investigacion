@@ -22,6 +22,7 @@ export function ProductoForm({
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [initialLoading, setInitialLoading] = useState(!!productoId)
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [grupos, setGrupos] = useState<any[]>([])
   const [investigadores, setInvestigadores] = useState<any[]>([])
   const [convocatorias, setConvocatorias] = useState<any[]>([])
@@ -35,8 +36,10 @@ export function ProductoForm({
     titulo: "",
     fecha_publicacion: "",
     url_soporte: "",
+    url_soporte: "",
     subtipologia_id: "",
     entregable_id: "",
+    presupuesto_ejecutado: "",
     grupos: [] as number[],
     autores: [] as number[]
   })
@@ -74,8 +77,10 @@ export function ProductoForm({
             titulo: data.titulo || "",
             fecha_publicacion: data.fecha_publicacion || "",
             url_soporte: data.url_soporte || "",
+            url_soporte: data.url_soporte || "",
             entregable_id: "",
             subtipologia_id: data.subtipologia_id ? data.subtipologia_id.toString() : "",
+            presupuesto_ejecutado: data.presupuesto_ejecutado ? data.presupuesto_ejecutado.toString() : "",
             grupos: data.grupos || [],
             autores: data.autores || []
           })
@@ -136,8 +141,10 @@ export function ProductoForm({
       titulo: baseData.titulo,
       fecha_publicacion: baseData.fecha_publicacion || null,
       url_soporte: baseData.url_soporte || null,
-      entregable_id: baseData.entregable_id ? parseInt(baseData.entregable_id) : null,
+      entregable_id: baseData.entregable_id === 'adicional' ? null : (baseData.entregable_id ? parseInt(baseData.entregable_id) : null),
+      proyecto_id: selectedProyecto ? parseInt(selectedProyecto) : null,
       subtipologia_id: parseInt(baseData.subtipologia_id),
+      presupuesto_ejecutado: baseData.presupuesto_ejecutado ? parseFloat(baseData.presupuesto_ejecutado) : 0,
       grupos: baseData.grupos,
       autores: baseData.autores,
       detalles_especificos: {
@@ -147,11 +154,29 @@ export function ProductoForm({
     }
 
     try {
+      let createdId = productoId
       if (productoId) {
         await api.actualizarProducto(productoId, payload)
       } else {
-        await api.crearProducto(payload)
+        const response: any = await api.crearProducto(payload)
+        createdId = response?.producto_id || createdId
       }
+      
+      if (selectedFile && createdId) {
+        const formData = new FormData()
+        formData.append("file", selectedFile)
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+        try {
+          await fetch(`${apiUrl}/api/productos/${createdId}/evidencia`, { 
+            method: "POST", 
+            body: formData 
+          })
+        } catch (uploadError) {
+          console.error("Error al subir evidencia:", uploadError)
+          alert("El producto se guardó, pero hubo un error al enviar la evidencia a Google Drive.")
+        }
+      }
+
       await fetch('/api/revalidate', { method: 'POST', body: JSON.stringify({ tag: 'productos', path: '/productos' }) })
       onSuccess()
       router.refresh()
@@ -199,7 +224,7 @@ export function ProductoForm({
               </select>
             </div>
             
-            <div className="space-y-2">
+            <div className="space-y-2 md:col-span-2">
               <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Año de Publicación</label>
               <Input 
                 type="number"
@@ -249,19 +274,37 @@ export function ProductoForm({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Entregable Asociado (Opcional)</label>
-              <select 
-                className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-sm disabled:opacity-50"
-                value={baseData.entregable_id}
-                onChange={e => setBaseData({ ...baseData, entregable_id: e.target.value })}
-                disabled={!selectedProyecto}
-              >
-                <option value="">{selectedProyecto ? "Seleccione entregable..." : "Seleccione primero proyecto..."}</option>
-                {entregables.filter(e => e.proyecto_id.toString() === selectedProyecto).map(e => (
-                  <option key={e.id} value={e.id}>{e.descripcion}</option>
-                ))}
-              </select>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Entregable Asociado *</label>
+                <select 
+                  required
+                  className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-sm disabled:opacity-50"
+                  value={baseData.entregable_id}
+                  onChange={e => setBaseData({ ...baseData, entregable_id: e.target.value })}
+                  disabled={!selectedProyecto}
+                >
+                  <option value="">{selectedProyecto ? "Seleccione entregable..." : "Seleccione primero proyecto..."}</option>
+                  {entregables.filter(e => e.proyecto_id.toString() === selectedProyecto).map(e => (
+                    <option key={e.id} value={e.id}>{e.descripcion}</option>
+                  ))}
+                  {selectedProyecto && (
+                    <option value="adicional">Producto Adicional (Fuera de los compromisos)</option>
+                  )}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Presupuesto Ejecutado ($)</label>
+                <Input 
+                  type="number"
+                  step="0.01"
+                  placeholder="Ej: 2500000"
+                  value={baseData.presupuesto_ejecutado}
+                  onChange={e => setBaseData({ ...baseData, presupuesto_ejecutado: e.target.value })}
+                  disabled={!selectedProyecto}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -298,14 +341,30 @@ export function ProductoForm({
         {renderSpecificFields()}
       </div>
 
-      <div className="space-y-2 mb-6">
-        <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">URL de Soporte (Opcional)</label>
-        <Input 
-          type="url"
-          placeholder="https://..."
-          value={baseData.url_soporte}
-          onChange={e => setBaseData({ ...baseData, url_soporte: e.target.value })}
-        />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div className="space-y-2">
+          <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Evidencia (PDF/ZIP)</label>
+          <Input 
+            type="file"
+            accept=".pdf,.zip,.doc,.docx,.xls,.xlsx"
+            onChange={e => {
+              if (e.target.files && e.target.files.length > 0) {
+                setSelectedFile(e.target.files[0])
+              }
+            }}
+          />
+          <p className="text-xs text-slate-500">Se guardará automáticamente en Google Drive.</p>
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">URL de Soporte (Alternativa)</label>
+          <Input 
+            type="url"
+            placeholder="https://..."
+            value={baseData.url_soporte}
+            onChange={e => setBaseData({ ...baseData, url_soporte: e.target.value })}
+          />
+          <p className="text-xs text-slate-500">Usa esto si el archivo ya está subido en otra nube.</p>
+        </div>
       </div>
 
       <div className="pt-6 flex justify-end gap-3 border-t border-slate-200 dark:border-slate-800">

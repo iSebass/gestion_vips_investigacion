@@ -294,6 +294,13 @@ export function GruposClient({ initialData }: GruposClientProps) {
               {row.categoria_grupo || 'N/A'}
             </span>
           )},
+          { header: 'Facultades', accessor: (row) => (
+            row.facultades_nombres && row.facultades_nombres.length > 0 ? (
+              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                {row.facultades_nombres.join(", ")}
+              </span>
+            ) : <span className="text-sm text-slate-400">Ninguna</span>
+          )},
           { header: 'Líneas de Investigación', accessor: (row) => row.lineas_investigacion && row.lineas_investigacion.length > 0 ? (
             <div className="flex flex-wrap gap-1 max-w-xs">
               {row.lineas_investigacion.slice(0, 2).map((l: string, i: number) => (

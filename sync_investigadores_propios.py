@@ -55,6 +55,15 @@ def sync():
                     link_cvlac = integrante.get("link_cvlac", "").strip()
                     estado = integrante.get("estado", "").lower() == "activo"
                     vinculacion = integrante.get("vinculacion", "")
+                    periodo = integrante.get("periodo_vinculacion", "")
+                    fecha_inicio = None
+                    fecha_fin = None
+                    if periodo:
+                        parts = [p.strip() for p in periodo.split("-")]
+                        if len(parts) >= 1:
+                            fecha_inicio = parts[0]
+                        if len(parts) >= 2:
+                            fecha_fin = parts[1] if parts[1].lower() != "actual" else None
                     
                     horas_dedicacion = None
                     try:
@@ -99,7 +108,9 @@ def sync():
                         grupo_id=db_grupo.id,
                         rol=vinculacion,
                         horas_dedicacion=horas_dedicacion,
-                        estado_en_grupo=estado
+                        estado_en_grupo=estado,
+                        fecha_inicio=fecha_inicio,
+                        fecha_fin=fecha_fin
                     )
                     session.add(link)
                     

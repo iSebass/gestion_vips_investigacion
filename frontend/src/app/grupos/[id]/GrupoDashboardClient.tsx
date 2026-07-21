@@ -89,13 +89,15 @@ export function GrupoDashboardClient({
         if (cat !== categoriaFilter) return false
       }
       
-      const isActive = inv.activo !== false;
+      const detalle = inv.grupos_detalle?.find((d: any) => d.grupo_id === grupo.id)
+      const isActive = detalle ? detalle.estado_en_grupo : (inv.activo !== false);
+
       if (estadoFilter === "activos" && !isActive) return false
       if (estadoFilter === "inactivos" && isActive) return false
       
       return true
     })
-  }, [investigadores, localSearch, categoriaFilter, estadoFilter])
+  }, [investigadores, localSearch, categoriaFilter, estadoFilter, grupo.id])
 
   const conteoCategorias = useMemo(() => {
     const counts: Record<string, number> = {}
@@ -141,7 +143,14 @@ export function GrupoDashboardClient({
                 </span>
               )}
             </div>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">Código Minciencias: {grupo.codigo_minciencias}</p>
+            <p className="text-slate-500 dark:text-slate-400 mt-1">
+              Código Minciencias: {grupo.codigo_minciencias}
+              {grupo.facultades_nombres && grupo.facultades_nombres.length > 0 && (
+                <span className="ml-4">
+                  Facultades: {grupo.facultades_nombres.join(", ")}
+                </span>
+              )}
+            </p>
           </div>
         </div>
       </div>
@@ -406,7 +415,10 @@ export function GrupoDashboardClient({
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredInvestigadores.map(inv => {
-            const isActive = inv.activo !== false;
+            const detalle = inv.grupos_detalle?.find((d: any) => d.grupo_id === grupo.id)
+            const isActive = detalle ? detalle.estado_en_grupo : (inv.activo !== false);
+            const periodo = detalle ? [detalle.fecha_inicio, detalle.fecha_fin].filter(Boolean).join(" - ") : ""
+            
             return (
             <Link href={`/investigadores/${inv.id}`} key={inv.id} className="block group">
               <div className={`p-4 rounded-xl border-l-4 transition-colors ${isActive ? 'border-l-emerald-500 border-t border-r border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50' : 'border-l-rose-500 border-t border-r border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 opacity-80 hover:opacity-100'}`}>
@@ -416,6 +428,9 @@ export function GrupoDashboardClient({
                     <span className={`text-[10px] font-bold uppercase tracking-wider ${isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                       {isActive ? 'Activo' : 'Inactivo'}
                     </span>
+                    {periodo && (
+                      <span className="text-[10px] ml-2 text-slate-500 font-medium whitespace-nowrap">({periodo})</span>
+                    )}
                   </div>
                   {inv.categoria_minciencias && (
                     <span className="px-2 py-0.5 text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded uppercase">

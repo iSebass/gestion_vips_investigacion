@@ -17,17 +17,26 @@ class InvestigadorBase(BaseModel):
     indice_h_scopus: Optional[int] = None
     activo: bool = True
 
+class InvestigadorGrupoLink(BaseModel):
+    grupo_id: int
+    grupo_nombre: Optional[str] = None
+    estado_en_grupo: bool = True
+    fecha_inicio: Optional[str] = None
+    fecha_fin: Optional[str] = None
+
 class InvestigadorCreate(InvestigadorBase):
     grupos_ids: List[int] = []
+    grupos_detalle: Optional[List[InvestigadorGrupoLink]] = None
 
 class InvestigadorRead(InvestigadorBase):
     id: int
     grupos: List[str] = []
     grupos_ids: List[int] = []
+    grupos_detalle: List[InvestigadorGrupoLink] = []
     institucion: Optional[str] = None
 
 # ==========================================
-# SCHEMAS PARA GRUPOS DE INVESTIGACIÓN
+# SCHEMAS PARA GRUPOS DE INVESTIGACIÃ“N
 # ==========================================
 class GrupoInvestigacionBase(BaseModel):
     codigo_minciencias: str
@@ -37,12 +46,14 @@ class GrupoInvestigacionBase(BaseModel):
     url_grupo: Optional[str] = None
     lineas_investigacion: Optional[List[str]] = []
     id_lider: Optional[int] = None
+    facultades_ids: Optional[List[int]] = []
 
 class GrupoInvestigacionCreate(GrupoInvestigacionBase):
     pass
 
 class GrupoInvestigacionRead(GrupoInvestigacionBase):
     id: int
+    facultades_nombres: List[str] = []
 
 # ==========================================
 # SCHEMAS PARA PRODUCTOS (HERENCIA DE TABLAS)
@@ -53,12 +64,14 @@ class ProductoBaseSchema(BaseModel):
     url_soporte: Optional[str] = None
     subtipologia_id: Optional[int] = None
     estado: str = "Registrado"
+    presupuesto_ejecutado: Optional[float] = 0.0
 
 class ProductoCreate(ProductoBaseSchema):
     grupos: List[int] = []
     autores: List[int] = []
     detalles_especificos: Dict[str, Any] = {}
     entregable_id: Optional[int] = None
+    proyecto_id: Optional[int] = None
 
 class ProductoRead(ProductoBaseSchema):
     id: int
@@ -72,7 +85,7 @@ class ProductoDetailRead(ProductoRead):
     detalles_especificos: Dict[str, Any] = {}
 
 # ==========================================
-# SCHEMAS PARA TIPOLOGÍAS
+# SCHEMAS PARA TIPOLOGÃAS
 # ==========================================
 class SubtipologiaRead(BaseModel):
     id: int
@@ -133,24 +146,91 @@ class EntregableRead(EntregableBase):
     id: int
     proyecto_id: int
 
+class ProyectoInvestigadorBase(BaseModel):
+    investigador_nombre: Optional[str] = None
+    investigador_cc: Optional[str] = None
+    investigador_correo: Optional[str] = None
+    rol: Optional[str] = None
+    vinculacion: Optional[str] = None
+    horas_dedicacion_semanal: Optional[float] = None
+    semanas_dedicacion: Optional[int] = None
+    horas_dedicacion_total: Optional[float] = None
+
+class ProyectoInvestigadorCreate(ProyectoInvestigadorBase):
+    pass
+
+class ProyectoInvestigadorRead(ProyectoInvestigadorBase):
+    id: int
+    proyecto_id: int
+
+class FacultadBase(BaseModel):
+    nombre: str
+    activa: bool = True
+
+class FacultadCreate(FacultadBase):
+    pass
+
+class FacultadResponse(FacultadBase):
+    id: int
+    class Config:
+        from_attributes = True
+
+class ProgramaBase(BaseModel):
+    nombre: str
+    facultad_id: int
+    activa: bool = True
+
+class ProgramaCreate(ProgramaBase):
+    pass
+
+class ProgramaResponse(ProgramaBase):
+    id: int
+    class Config:
+        from_attributes = True
+
 class ProyectoInternoBase(BaseModel):
     radicado: str
     nombre_proyecto: str
     fecha_apertura: Optional[str] = None
     convocatoria_id: int
+    tipo: Optional[str] = None
+    facultad_lider: Optional[str] = None
+    facultades_articuladas: Optional[str] = None
+    programa_lider: Optional[str] = None
+    programas_articulados: Optional[str] = None
+    grupo_investigacion_lider: Optional[str] = None
+    grupos_investigacion_articulados: Optional[str] = None
+    linea_investigacion: Optional[str] = None
+    duracion_proyecto: Optional[str] = None
+    tipo_investigacion: Optional[str] = None
+    presupuesto_total: Optional[float] = None
 
 class ProyectoInternoCreate(ProyectoInternoBase):
-    pass
+    investigadores: Optional[List[ProyectoInvestigadorCreate]] = []
 
 class ProyectoInternoUpdate(BaseModel):
     radicado: Optional[str] = None
     nombre_proyecto: Optional[str] = None
     fecha_apertura: Optional[str] = None
     convocatoria_id: Optional[int] = None
+    tipo: Optional[str] = None
+    facultad_lider: Optional[str] = None
+    facultades_articuladas: Optional[str] = None
+    programa_lider: Optional[str] = None
+    programas_articulados: Optional[str] = None
+    grupo_investigacion_lider: Optional[str] = None
+    grupos_investigacion_articulados: Optional[str] = None
+    linea_investigacion: Optional[str] = None
+    duracion_proyecto: Optional[str] = None
+    tipo_investigacion: Optional[str] = None
+    presupuesto_total: Optional[float] = None
+    investigadores: Optional[List[ProyectoInvestigadorCreate]] = None
 
 class ProyectoInternoRead(ProyectoInternoBase):
     id: int
     entregables: List[EntregableRead] = []
+    investigadores: List[ProyectoInvestigadorRead] = []
+    presupuesto_ejecutado: float = 0.0
 
 class ConvocatoriaBase(BaseModel):
     nombre: str
@@ -164,6 +244,15 @@ class ConvocatoriaRead(ConvocatoriaBase):
     id: int
     proyectos: List[ProyectoInternoRead] = []
 
+class ProyectoInternoBasicRead(BaseModel):
+    id: int
+    radicado: str
+    convocatoria_id: int
+
+class ConvocatoriaListRead(ConvocatoriaBase):
+    id: int
+    proyectos: List[ProyectoInternoBasicRead] = []
+
 class ConvocatoriaUpdate(BaseModel):
     nombre: Optional[str] = None
     anio: Optional[int] = None
@@ -174,3 +263,21 @@ class EntregableUpdate(BaseModel):
     fecha_pactada: Optional[str] = None
     estado: Optional[str] = None
     producto_id: Optional[int] = None
+
+# ==========================================
+# ESQUEMAS PARA CONFIGURACIÓN DEL SISTEMA
+
+# ==========================================
+# ESQUEMAS PARA CONFIGURACION DEL SISTEMA
+# ==========================================
+class ConfiguracionBase(BaseModel):
+    clave: str
+    valor: str
+    descripcion: Optional[str] = None
+
+class ConfiguracionResponse(ConfiguracionBase):
+    pass
+
+class ConfiguracionUpdate(BaseModel):
+    valor: str
+

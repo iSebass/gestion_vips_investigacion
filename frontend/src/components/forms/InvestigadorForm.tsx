@@ -23,7 +23,8 @@ export default function InvestigadorForm({ id, onSuccess }: InvestigadorFormProp
     tipo_vinculacion: "",
     link_cvlac: "",
     activo: true,
-    grupos_ids: [] as number[]
+    grupos_ids: [] as number[],
+    grupos_detalle: [] as any[]
   })
   
   const [gruposDisponibles, setGruposDisponibles] = useState<any[]>([])
@@ -59,7 +60,8 @@ export default function InvestigadorForm({ id, onSuccess }: InvestigadorFormProp
             tipo_vinculacion: data.tipo_vinculacion || "",
             link_cvlac: data.link_cvlac || "",
             activo: data.activo ?? true,
-            grupos_ids: data.grupos_ids || []
+            grupos_ids: data.grupos_ids || [],
+            grupos_detalle: data.grupos_detalle || (data.grupos_ids || []).map((id: number) => ({ grupo_id: id, estado_en_grupo: true, fecha_inicio: "", fecha_fin: "" }))
           })
         })
         .catch(err => {
@@ -104,7 +106,11 @@ export default function InvestigadorForm({ id, onSuccess }: InvestigadorFormProp
     if (!grupoToAdd) return
     const id = parseInt(grupoToAdd)
     if (!formData.grupos_ids.includes(id)) {
-      setFormData(prev => ({ ...prev, grupos_ids: [...prev.grupos_ids, id] }))
+      setFormData(prev => ({ 
+        ...prev, 
+        grupos_ids: [...prev.grupos_ids, id],
+        grupos_detalle: [...prev.grupos_detalle, { grupo_id: id, estado_en_grupo: true, fecha_inicio: "", fecha_fin: "" }]
+      }))
     }
     setGrupoToAdd("")
   }
@@ -112,7 +118,15 @@ export default function InvestigadorForm({ id, onSuccess }: InvestigadorFormProp
   const handleRemoveGrupo = (id: number) => {
     setFormData(prev => ({
       ...prev,
-      grupos_ids: prev.grupos_ids.filter(gId => gId !== id)
+      grupos_ids: prev.grupos_ids.filter(gId => gId !== id),
+      grupos_detalle: prev.grupos_detalle.filter(g => g.grupo_id !== id)
+    }))
+  }
+
+  const updateGrupoDetalle = (id: number, field: string, value: any) => {
+    setFormData(prev => ({
+      ...prev,
+      grupos_detalle: prev.grupos_detalle.map(g => g.grupo_id === id ? { ...g, [field]: value } : g)
     }))
   }
 
@@ -222,6 +236,7 @@ export default function InvestigadorForm({ id, onSuccess }: InvestigadorFormProp
             <option value="Docente Hora Catedra (DHC)">Docente Hora Catedra (DHC)</option>
             <option value="Administrativos (Admon)">Administrativos (Admon)</option>
             <option value="Ad honorem">Ad honorem</option>
+            <option value="Estudiante">Estudiante</option>
           </select>
         </div>
       </div>
@@ -234,24 +249,61 @@ export default function InvestigadorForm({ id, onSuccess }: InvestigadorFormProp
       <div className="space-y-3">
         <label className="text-sm font-medium">Grupos de Investigación a los que pertenece</label>
         
-        {/* Selected Groups Badges */}
+        {/* Selected Groups Detalle */}
         {formData.grupos_ids.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-2">
+          <div className="flex flex-col gap-3 mb-4">
             {formData.grupos_ids.map(id => {
               const g = gruposDisponibles.find(g => g.id === id)
               if (!g) return null
+              const detalle = formData.grupos_detalle.find(d => d.grupo_id === id) || { estado_en_grupo: true, fecha_inicio: "", fecha_fin: "" }
+              
               return (
-                <div key={id} className="flex items-center gap-1 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-3 py-1.5 rounded-lg text-sm border border-blue-200 dark:border-blue-800/50">
-                  <span className="font-medium truncate max-w-[250px]">{g.codigo_minciencias ? `[${g.codigo_minciencias}] ` : ''}{g.nombre_grupo}</span>
-                  <button 
-                    type="button" 
-                    onClick={() => handleRemoveGrupo(id)}
-                    className="ml-1 text-blue-400 hover:text-blue-600 dark:hover:text-blue-200 transition-colors"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
+                <div key={id} className="flex flex-col gap-2 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium text-sm text-slate-700 dark:text-slate-300">{g.codigo_minciencias ? `[${g.codigo_minciencias}] ` : ''}{g.nombre_grupo}</span>
+                    <button 
+                      type="button" 
+                      onClick={() => handleRemoveGrupo(id)}
+                      className="text-red-400 hover:text-red-600 transition-colors"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs text-slate-500">Estado en Grupo</label>
+                      <select 
+                        className="flex h-9 w-full rounded-md border border-gray-200/20 bg-black/5 dark:bg-white/5 px-3 py-1.5 text-sm backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                        value={detalle.estado_en_grupo ? "true" : "false"}
+                        onChange={e => updateGrupoDetalle(id, 'estado_en_grupo', e.target.value === "true")}
+                      >
+                        <option value="true">Activo</option>
+                        <option value="false">Inactivo (Histórico)</option>
+                      </select>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs text-slate-500">Año Ingreso</label>
+                      <Input 
+                        type="text" 
+                        placeholder="Ej. 2018"
+                        className="h-9"
+                        value={detalle.fecha_inicio || ""} 
+                        onChange={e => updateGrupoDetalle(id, 'fecha_inicio', e.target.value)} 
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs text-slate-500">Año Salida</label>
+                      <Input 
+                        type="text" 
+                        placeholder="Ej. 2020 (Dejar vacío si sigue activo)"
+                        className="h-9"
+                        value={detalle.fecha_fin || ""} 
+                        onChange={e => updateGrupoDetalle(id, 'fecha_fin', e.target.value)} 
+                      />
+                    </div>
+                  </div>
                 </div>
               )
             })}

@@ -15,9 +15,10 @@ interface MultiSelectSearchProps {
   selectedValues: (string | number)[]
   onChange: (values: (string | number)[]) => void
   placeholder?: string
+  singleSelect?: boolean
 }
 
-export function MultiSelectSearch({ options, selectedValues, onChange, placeholder = "Buscar..." }: MultiSelectSearchProps) {
+export function MultiSelectSearch({ options, selectedValues, onChange, placeholder = "Buscar...", singleSelect = false }: MultiSelectSearchProps) {
   const [query, setQuery] = useState("")
   const [isOpen, setIsOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -42,10 +43,15 @@ export function MultiSelectSearch({ options, selectedValues, onChange, placehold
   }, [wrapperRef])
 
   const toggleOption = (id: string | number) => {
-    if (selectedValues.includes(id)) {
-      onChange(selectedValues.filter(val => val !== id))
+    if (singleSelect) {
+      onChange([id])
+      setIsOpen(false)
     } else {
-      onChange([...selectedValues, id])
+      if (selectedValues.includes(id)) {
+        onChange(selectedValues.filter(val => val !== id))
+      } else {
+        onChange([...selectedValues, id])
+      }
     }
     // Opcional: limpiar query al seleccionar
     setQuery("")
@@ -60,43 +66,65 @@ export function MultiSelectSearch({ options, selectedValues, onChange, placehold
     <div className="relative w-full" ref={wrapperRef}>
       {/* Container de Chips y Search */}
       <div 
-        className="flex flex-wrap items-center gap-2 min-h-10 w-full rounded-md border border-gray-200/20 bg-black/5 dark:bg-white/5 p-2 text-sm backdrop-blur-md focus-within:ring-2 focus-within:ring-blue-500 transition-all cursor-text"
+        className="flex flex-wrap items-center gap-2 min-h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm ring-offset-white focus-within:outline-none focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 transition-all cursor-text dark:border-slate-800 dark:bg-slate-950 dark:ring-offset-slate-950 dark:focus-within:ring-primary"
         onClick={() => setIsOpen(true)}
       >
         {selectedOptions.map(option => (
           <span 
             key={option.id} 
-            className="flex items-center gap-1 rounded-full bg-blue-500/20 text-blue-700 dark:text-blue-300 px-2 py-1 text-xs"
+            className={
+              singleSelect 
+                ? "flex-1 text-sm text-slate-700 dark:text-slate-200 leading-snug py-1 px-1"
+                : "flex items-center gap-1 rounded-full bg-primary/10 text-primary px-3 py-1.5 text-xs text-left"
+            }
           >
-            {option.label}
-            <button
-              type="button"
-              className="rounded-full hover:bg-blue-500/30 p-0.5 transition-colors"
-              onClick={(e) => removeOption(e, option.id)}
-            >
-              <X className="h-3 w-3" />
-            </button>
+            <span className={singleSelect ? "" : "flex-1 leading-snug"}>{option.label}</span>
+            {!singleSelect && (
+              <button
+                type="button"
+                className="rounded-full hover:bg-primary/20 p-1 transition-colors shrink-0"
+                onClick={(e) => removeOption(e, option.id)}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
           </span>
         ))}
-        <div className="flex items-center flex-1 min-w-[120px]">
-          <Search className="h-4 w-4 text-gray-400 mr-2" />
-          <input
-            type="text"
-            className="flex-1 bg-transparent outline-none placeholder:text-gray-500 text-sm"
-            placeholder={selectedOptions.length === 0 ? placeholder : "Buscar más..."}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value)
-              setIsOpen(true)
+        {!(singleSelect && selectedOptions.length > 0) && (
+          <div className="flex items-center flex-1 min-w-[120px]">
+            <Search className="h-4 w-4 text-slate-400 mr-2" />
+            <input
+              type="text"
+              className="flex-1 bg-transparent outline-none placeholder:text-slate-400 text-sm"
+              placeholder={selectedOptions.length === 0 ? placeholder : "Buscar más..."}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                setIsOpen(true)
+              }}
+              onFocus={() => setIsOpen(true)}
+            />
+          </div>
+        )}
+        {singleSelect && selectedOptions.length > 0 && (
+          <button
+            type="button"
+            className="text-slate-400 hover:text-red-500 dark:hover:text-red-400 p-1 shrink-0 ml-auto transition-colors"
+            onClick={(e) => {
+              e.stopPropagation()
+              onChange([])
+              setIsOpen(false)
             }}
-            onFocus={() => setIsOpen(true)}
-          />
-        </div>
+            title="Borrar selección"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       {/* Dropdown de opciones */}
       {isOpen && (
-        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border border-gray-200/20 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl shadow-lg p-1">
+        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 shadow-lg p-1">
           {filteredOptions.length === 0 ? (
             <div className="p-2 text-sm text-gray-500 text-center">No se encontraron resultados.</div>
           ) : (
@@ -107,8 +135,8 @@ export function MultiSelectSearch({ options, selectedValues, onChange, placehold
                   key={option.id}
                   className={`cursor-pointer rounded-sm px-3 py-2 text-sm transition-colors ${
                     isSelected 
-                      ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium" 
-                      : "hover:bg-gray-100 dark:hover:bg-white/10"
+                      ? "bg-primary/10 text-primary font-medium" 
+                      : "hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                   onClick={() => toggleOption(option.id)}
                 >

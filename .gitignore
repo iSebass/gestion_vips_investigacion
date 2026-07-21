@@ -41,3 +41,10 @@ build/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Credenciales de Google
+credentials.json
+client_secret.json
+token.json
+temp_uploads/
+documentoBOT.txt

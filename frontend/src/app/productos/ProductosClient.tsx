@@ -12,7 +12,7 @@ const TIPOLOGIAS = [
   { id: 'PASC', name: 'Apropiación Social', color: 'from-rose-500 to-pink-600', short: 'PASC' }
 ]
 
-import { Tipologia } from '@/lib/api'
+import { api, Tipologia } from '@/lib/api'
 import { Modal } from '@/components/ui/Modal'
 import { ProductoForm } from '@/components/forms/ProductoForm'
 

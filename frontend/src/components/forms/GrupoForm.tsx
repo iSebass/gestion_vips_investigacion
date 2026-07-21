@@ -21,12 +21,20 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
     categoria_grupo: "",
     convocatoria_minciencias: "",
     url_grupo: "",
-    lineas_investigacion: [] as string[]
+    lineas_investigacion: [] as string[],
+    facultades_ids: [] as number[]
   })
 
+  const [facultadesList, setFacultadesList] = useState<{id: number, nombre: string}[]>([])
   const [lineaToAdd, setLineaToAdd] = useState("")
 
   useEffect(() => {
+    // Fetch facultades
+    fetch("http://localhost:8000/api/facultades")
+      .then(res => res.json())
+      .then(data => setFacultadesList(data))
+      .catch(err => console.error("Error cargando facultades", err))
+
     if (id) {
       fetch(`http://localhost:8000/api/grupos/${id}`)
         .then(res => {
@@ -40,7 +48,8 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
             categoria_grupo: grupo.categoria_grupo || "",
             convocatoria_minciencias: grupo.convocatoria_minciencias || "",
             url_grupo: grupo.url_grupo || "",
-            lineas_investigacion: grupo.lineas_investigacion || []
+            lineas_investigacion: grupo.lineas_investigacion || [],
+            facultades_ids: grupo.facultades_ids || []
           })
         })
         .catch(err => {
@@ -48,6 +57,8 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
           alert("Error al cargar el grupo.")
         })
         .finally(() => setInitialLoading(false))
+    } else {
+      setInitialLoading(false)
     }
   }, [id])
 
@@ -74,6 +85,17 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
     }
   }
 
+  const handleFacultadToggle = (facultadId: number) => {
+    setFormData(prev => {
+      const ids = prev.facultades_ids
+      if (ids.includes(facultadId)) {
+        return { ...prev, facultades_ids: ids.filter(id => id !== facultadId) }
+      } else {
+        return { ...prev, facultades_ids: [...ids, facultadId] }
+      }
+    })
+  }
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
     setFormData(prev => ({ ...prev, [name]: value }))
@@ -95,7 +117,8 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
       categoria_grupo: formData.categoria_grupo,
       convocatoria_minciencias: formData.convocatoria_minciencias,
       url_grupo: formData.url_grupo,
-      lineas_investigacion: formData.lineas_investigacion
+      lineas_investigacion: formData.lineas_investigacion,
+      facultades_ids: formData.facultades_ids
     }
 
     try {
@@ -171,6 +194,27 @@ export default function GrupoForm({ id, onSuccess }: GrupoFormProps) {
         <div className="space-y-2">
           <label className="text-sm font-medium">Enlace Minciencias (URL)</label>
           <Input type="url" name="url_grupo" value={formData.url_grupo} onChange={handleChange} placeholder="https://scienti.minciencias.gov.co/..." />
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <label className="text-sm font-medium">Facultades Asociadas</label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-900/50">
+          {facultadesList.length > 0 ? (
+            facultadesList.map(fac => (
+              <label key={fac.id} className="flex items-center gap-2 text-sm p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded cursor-pointer transition-colors">
+                <input
+                  type="checkbox"
+                  checked={formData.facultades_ids.includes(fac.id)}
+                  onChange={() => handleFacultadToggle(fac.id)}
+                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-slate-700 dark:text-slate-300">{fac.nombre}</span>
+              </label>
+            ))
+          ) : (
+            <p className="text-sm text-slate-500">Cargando facultades...</p>
+          )}
         </div>
       </div>
 

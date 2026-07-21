@@ -1,17 +1,22 @@
-from fastapi import FastAPI, HTTPException
-from typing import List
+import os
+from datetime import datetime
+import sqlalchemy
+from fastapi import FastAPI, HTTPException, Depends, UploadFile, File, BackgroundTasks
+from typing import List, Optional, Dict
 from sqlmodel import select, func
 
 # Importaciones de nuestra base de datos y modelos
 from database import SessionDep
-from models import Investigador, GrupoInvestigacion, ProductoBase, Tipologia, Subtipologia, InvestigadorGrupo, GrupoProducto, AutorProducto, ProyectoInterno, Entregable, ConvocatoriaBase
+from models import Investigador, GrupoInvestigacion, ProductoBase, Tipologia, Subtipologia, InvestigadorGrupo, GrupoProducto, AutorProducto, ProyectoInterno, Entregable, ConvocatoriaBase, ProyectoInvestigador, Facultad, Programa, ConfiguracionSistema
 from schemas import (
     InvestigadorCreate, InvestigadorRead,
     GrupoInvestigacionCreate, GrupoInvestigacionRead,
     ProductoCreate, ProductoRead, ProductoDetailRead, TipologiaRead,
     InvestigadorTopRead, TipologiaStatsRead, ProduccionAnoRead, GrupoDashboardResponse, InvestigadorDashboardResponse,
     ProyectoInternoCreate, ProyectoInternoRead, ProyectoInternoUpdate, EntregableCreate, EntregableRead,
-    ConvocatoriaCreate, ConvocatoriaRead, ConvocatoriaUpdate, EntregableUpdate
+    ConvocatoriaCreate, ConvocatoriaRead, ConvocatoriaListRead, ConvocatoriaUpdate, EntregableUpdate,
+    ProyectoInvestigadorCreate, ProyectoInvestigadorRead, ProyectoInternoBasicRead,
+    FacultadCreate, FacultadResponse, ProgramaCreate, ProgramaResponse, ConfiguracionResponse
 )
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -51,14 +56,27 @@ def crear_investigador(investigador: InvestigadorCreate, session: SessionDep):
         institucion_id=1  # Default to UCEVA for locally created investigators
     )
     
-    if investigador.grupos_ids:
-        grupos_db = session.exec(select(GrupoInvestigacion).where(GrupoInvestigacion.id.in_(investigador.grupos_ids))).all()
-        db_investigador.grupos = list(grupos_db)
-        
     session.add(db_investigador)
     session.commit()
     session.refresh(db_investigador)
-    return db_investigador
+
+    if investigador.grupos_detalle is not None:
+        for det in investigador.grupos_detalle:
+            new_link = InvestigadorGrupo(
+                investigador_id=db_investigador.id,
+                grupo_id=det.grupo_id,
+                estado_en_grupo=det.estado_en_grupo,
+                fecha_inicio=det.fecha_inicio,
+                fecha_fin=det.fecha_fin
+            )
+            session.add(new_link)
+        session.commit()
+    elif investigador.grupos_ids:
+        grupos_db = session.exec(select(GrupoInvestigacion).where(GrupoInvestigacion.id.in_(investigador.grupos_ids))).all()
+        db_investigador.grupos = list(grupos_db)
+        session.commit()
+
+    return obtener_investigador_por_id(db_investigador.id, session)
 
 # ==========================================
 # ENDPOINTS: ESTADISTICAS
@@ -90,8 +108,34 @@ def obtener_investigadores(session: SessionDep):
         selectinload(Investigador.institucion)
     )
     db_investigadores = session.exec(query).all()
+    
+    # Optimización: evitar N+1 queries al cargar los links (InvestigadorGrupo)
+    inv_ids = [inv.id for inv in db_investigadores]
+    
+    from collections import defaultdict
+    links_by_inv = defaultdict(list)
+    if inv_ids:
+        links = session.exec(select(InvestigadorGrupo).where(InvestigadorGrupo.investigador_id.in_(inv_ids))).all()
+        for link in links:
+            links_by_inv[link.investigador_id].append(link)
+
     result = []
     for inv in db_investigadores:
+        # Pre-construir un mapa rápido de los grupos ya precargados
+        grupo_dict = {g.id: g for g in inv.grupos}
+        
+        grupos_detalle = []
+        for link in links_by_inv.get(inv.id, []):
+            g = grupo_dict.get(link.grupo_id)
+            if g:
+                grupos_detalle.append({
+                    "grupo_id": link.grupo_id,
+                    "grupo_nombre": g.nombre,
+                    "estado_en_grupo": link.estado_en_grupo,
+                    "fecha_inicio": link.fecha_inicio,
+                    "fecha_fin": link.fecha_fin
+                })
+
         result.append(InvestigadorRead(
             id=inv.id,
             nombres=inv.nombres,
@@ -102,6 +146,7 @@ def obtener_investigadores(session: SessionDep):
             activo=inv.estado,
             grupos=[g.nombre for g in inv.grupos],
             grupos_ids=[g.id for g in inv.grupos if g.id is not None],
+            grupos_detalle=grupos_detalle,
             institucion=inv.institucion.nombre if inv.institucion else None
         ))
     return result
@@ -111,6 +156,19 @@ def obtener_investigador_por_id(investigador_id: int, session: SessionDep):
     db_investigador = session.get(Investigador, investigador_id)
     if not db_investigador:
         raise HTTPException(status_code=404, detail="Investigador no encontrado")
+    links = session.exec(select(InvestigadorGrupo).where(InvestigadorGrupo.investigador_id == db_investigador.id)).all()
+    grupos_detalle = []
+    for link in links:
+        g = session.get(GrupoInvestigacion, link.grupo_id)
+        if g:
+            grupos_detalle.append({
+                "grupo_id": link.grupo_id,
+                "grupo_nombre": g.nombre,
+                "estado_en_grupo": link.estado_en_grupo,
+                "fecha_inicio": link.fecha_inicio,
+                "fecha_fin": link.fecha_fin
+            })
+
     return InvestigadorRead(
         id=db_investigador.id,
         nombres=db_investigador.nombres,
@@ -121,6 +179,7 @@ def obtener_investigador_por_id(investigador_id: int, session: SessionDep):
         activo=db_investigador.estado,
         grupos=[g.nombre for g in db_investigador.grupos],
         grupos_ids=[g.id for g in db_investigador.grupos if g.id is not None],
+        grupos_detalle=grupos_detalle,
         institucion=db_investigador.institucion.nombre if db_investigador.institucion else None
     )
 
@@ -265,24 +324,32 @@ def actualizar_investigador(investigador_id: int, investigador_in: InvestigadorC
     db_investigador.estado = investigador_in.activo
     db_investigador.link_cvlac = investigador_in.link_cvlac
     
-    if investigador_in.grupos_ids is not None:
-        grupos_db = session.exec(select(GrupoInvestigacion).where(GrupoInvestigacion.id.in_(investigador_in.grupos_ids))).all()
-        db_investigador.grupos = list(grupos_db)
-    
     session.add(db_investigador)
     session.commit()
     session.refresh(db_investigador)
+
+    if investigador_in.grupos_detalle is not None:
+        # Get existing links
+        existing_links = session.exec(select(InvestigadorGrupo).where(InvestigadorGrupo.investigador_id == db_investigador.id)).all()
+        for link in existing_links:
+            session.delete(link)
+        
+        for det in investigador_in.grupos_detalle:
+            new_link = InvestigadorGrupo(
+                investigador_id=db_investigador.id,
+                grupo_id=det.grupo_id,
+                estado_en_grupo=det.estado_en_grupo,
+                fecha_inicio=det.fecha_inicio,
+                fecha_fin=det.fecha_fin
+            )
+            session.add(new_link)
+        session.commit()
+    elif investigador_in.grupos_ids is not None:
+        grupos_db = session.exec(select(GrupoInvestigacion).where(GrupoInvestigacion.id.in_(investigador_in.grupos_ids))).all()
+        db_investigador.grupos = list(grupos_db)
+        session.commit()
     
-    return InvestigadorRead(
-        id=db_investigador.id,
-        nombres=db_investigador.nombres,
-        apellidos=db_investigador.apellidos,
-        categoria_minciencias=db_investigador.categoria,
-        tipo_vinculacion=db_investigador.tipo_vinculacion_ie,
-        link_cvlac=db_investigador.link_cvlac,
-        activo=db_investigador.estado,
-        grupos=[g.nombre for g in db_investigador.grupos]
-    )
+    return obtener_investigador_por_id(db_investigador.id, session)
 
 # ==========================================
 # ENDPOINTS: GRUPOS DE INVESTIGACIÓN
@@ -298,6 +365,10 @@ def crear_grupo(grupo: GrupoInvestigacionCreate, session: SessionDep):
         url_minciencias=grupo.url_grupo,
         lineas_de_investigacion=grupo.lineas_investigacion
     )
+    if grupo.facultades_ids:
+        facultades = session.exec(select(Facultad).where(Facultad.id.in_(grupo.facultades_ids))).all()
+        db_grupo.facultades = list(facultades)
+        
     session.add(db_grupo)
     session.commit()
     session.refresh(db_grupo)
@@ -305,7 +376,7 @@ def crear_grupo(grupo: GrupoInvestigacionCreate, session: SessionDep):
 
 @app.get("/api/grupos", response_model=List[GrupoInvestigacionRead], tags=["Grupos"])
 def obtener_grupos(session: SessionDep):
-    db_grupos = session.exec(select(GrupoInvestigacion)).all()
+    db_grupos = session.exec(select(GrupoInvestigacion).options(selectinload(GrupoInvestigacion.facultades))).all()
     result = []
     for g in db_grupos:
         result.append(GrupoInvestigacionRead(
@@ -315,13 +386,19 @@ def obtener_grupos(session: SessionDep):
             categoria_grupo=g.categoria,
             convocatoria_minciencias=g.convocatoria,
             url_grupo=g.url_minciencias,
-            lineas_investigacion=g.lineas_de_investigacion or []
+            lineas_investigacion=g.lineas_de_investigacion or [],
+            facultades_ids=[f.id for f in g.facultades],
+            facultades_nombres=[f.nombre for f in g.facultades]
         ))
     return result
 
 @app.get("/api/grupos/{grupo_id}", response_model=GrupoInvestigacionRead, tags=["Grupos"])
 def obtener_grupo_por_id(grupo_id: int, session: SessionDep):
-    db_grupo = session.get(GrupoInvestigacion, grupo_id)
+    db_grupo = session.exec(
+        select(GrupoInvestigacion)
+        .where(GrupoInvestigacion.id == grupo_id)
+        .options(selectinload(GrupoInvestigacion.facultades))
+    ).first()
     if not db_grupo:
         raise HTTPException(status_code=404, detail="Grupo no encontrado")
     return GrupoInvestigacionRead(
@@ -331,7 +408,9 @@ def obtener_grupo_por_id(grupo_id: int, session: SessionDep):
         categoria_grupo=db_grupo.categoria,
         convocatoria_minciencias=db_grupo.convocatoria,
         url_grupo=db_grupo.url_minciencias,
-        lineas_investigacion=db_grupo.lineas_de_investigacion or []
+        lineas_investigacion=db_grupo.lineas_de_investigacion or [],
+        facultades_ids=[f.id for f in db_grupo.facultades],
+        facultades_nombres=[f.nombre for f in db_grupo.facultades]
     )
 
 from typing import Optional
@@ -348,7 +427,8 @@ def obtener_dashboard_grupo(
         .where(GrupoInvestigacion.id == grupo_id)
         .options(
             selectinload(GrupoInvestigacion.investigadores).selectinload(Investigador.institucion),
-            selectinload(GrupoInvestigacion.investigadores).selectinload(Investigador.grupos)
+            selectinload(GrupoInvestigacion.investigadores).selectinload(Investigador.grupos),
+            selectinload(GrupoInvestigacion.facultades)
         )
     ).first()
 
@@ -362,7 +442,9 @@ def obtener_dashboard_grupo(
         categoria_grupo=db_grupo.categoria,
         convocatoria_minciencias=db_grupo.convocatoria,
         url_grupo=db_grupo.url_minciencias,
-        lineas_investigacion=db_grupo.lineas_de_investigacion or []
+        lineas_investigacion=db_grupo.lineas_de_investigacion or [],
+        facultades_ids=[f.id for f in db_grupo.facultades],
+        facultades_nombres=[f.nombre for f in db_grupo.facultades]
     )
 
     # Investigadores del grupo
@@ -374,6 +456,20 @@ def obtener_dashboard_grupo(
         grupos_ids = [g.id for g in inv.grupos if g.id is not None]
         grupos_names = [g.nombre for g in inv.grupos]
 
+        # Fetch links
+        links = session.exec(select(InvestigadorGrupo).where(InvestigadorGrupo.investigador_id == inv.id)).all()
+        grupos_detalle = []
+        for link in links:
+            g = session.get(GrupoInvestigacion, link.grupo_id)
+            if g:
+                grupos_detalle.append({
+                    "grupo_id": link.grupo_id,
+                    "grupo_nombre": g.nombre,
+                    "estado_en_grupo": link.estado_en_grupo,
+                    "fecha_inicio": link.fecha_inicio,
+                    "fecha_fin": link.fecha_fin
+                })
+        
         investigadores.append(InvestigadorRead(
             id=inv.id,
             nombres=inv.nombres,
@@ -384,7 +480,8 @@ def obtener_dashboard_grupo(
             activo=inv.estado,
             institucion=institucion,
             grupos=grupos_names,
-            grupos_ids=grupos_ids
+            grupos_ids=grupos_ids,
+            grupos_detalle=grupos_detalle
         ))
         investigadores_top_dict[inv.id] = {
             "id": inv.id,
@@ -481,7 +578,12 @@ def obtener_dashboard_grupo(
 
 @app.put("/api/grupos/{grupo_id}", response_model=GrupoInvestigacionRead, tags=["Grupos"])
 def actualizar_grupo(grupo_id: int, grupo_in: GrupoInvestigacionCreate, session: SessionDep):
-    db_grupo = session.get(GrupoInvestigacion, grupo_id)
+    db_grupo = session.exec(
+        select(GrupoInvestigacion)
+        .where(GrupoInvestigacion.id == grupo_id)
+        .options(selectinload(GrupoInvestigacion.facultades))
+    ).first()
+    
     if not db_grupo:
         raise HTTPException(status_code=404, detail="Grupo no encontrado")
     
@@ -491,6 +593,11 @@ def actualizar_grupo(grupo_id: int, grupo_in: GrupoInvestigacionCreate, session:
     db_grupo.convocatoria = grupo_in.convocatoria_minciencias
     db_grupo.url_minciencias = grupo_in.url_grupo
     db_grupo.lineas_de_investigacion = grupo_in.lineas_investigacion
+    
+    # Actualizar facultades
+    if grupo_in.facultades_ids is not None:
+        facultades = session.exec(select(Facultad).where(Facultad.id.in_(grupo_in.facultades_ids))).all()
+        db_grupo.facultades = list(facultades)
     
     session.add(db_grupo)
     session.commit()
@@ -502,7 +609,9 @@ def actualizar_grupo(grupo_id: int, grupo_in: GrupoInvestigacionCreate, session:
         categoria_grupo=db_grupo.categoria,
         convocatoria_minciencias=db_grupo.convocatoria,
         url_grupo=db_grupo.url_minciencias,
-        lineas_investigacion=db_grupo.lineas_de_investigacion or []
+        lineas_investigacion=db_grupo.lineas_de_investigacion or [],
+        facultades_ids=[f.id for f in db_grupo.facultades],
+        facultades_nombres=[f.nombre for f in db_grupo.facultades]
     )
 
 @app.delete("/api/grupos/{grupo_id}", tags=["Grupos"])
@@ -561,19 +670,30 @@ def crear_producto(producto: ProductoCreate, session: SessionDep):
         titulo=producto.titulo,
         fecha_publicacion=producto.fecha_publicacion,
         url_soporte=producto.url_soporte,
-        subtipologia_id=producto.subtipologia_id
+        subtipologia_id=producto.subtipologia_id,
+        presupuesto_ejecutado=producto.presupuesto_ejecutado
     )
     session.add(db_producto)
     session.commit()
     session.refresh(db_producto)
 
-    # 1.5 Vincular a entregable si existe
+    # 1.5 Vincular a entregable si existe o crear uno adicional si hay proyecto
     if producto.entregable_id:
         db_entregable = session.get(Entregable, producto.entregable_id)
         if db_entregable:
             db_entregable.estado = "Entregado"
             db_entregable.producto_id = db_producto.id
             session.add(db_entregable)
+    elif producto.proyecto_id:
+        nuevo_entregable = Entregable(
+            nombre_entregable="Producto Adicional (Fuera de los compromisos)",
+            estado="Entregado",
+            proyecto_id=producto.proyecto_id,
+            producto_id=db_producto.id
+        )
+        session.add(nuevo_entregable)
+        session.commit()
+        session.refresh(db_producto)
 
     # 2. Relaciones con Grupos
     for grupo_id in producto.grupos:
@@ -763,6 +883,91 @@ def obtener_producto_por_id(producto_id: int, session: SessionDep):
         detalles_especificos=detalles
     )
 
+@app.post("/api/productos/{producto_id}/evidencia", tags=["Productos"])
+async def subir_evidencia_producto(
+    producto_id: int, 
+    background_tasks: BackgroundTasks,
+    session: SessionDep,
+    file: UploadFile = File(...)
+):
+    try:
+        db_producto = session.get(ProductoBase, producto_id)
+        if not db_producto:
+            raise HTTPException(status_code=404, detail="Producto no encontrado")
+
+        # Obtener tipologia y proyecto para el nombre
+        subtipologia = session.get(Subtipologia, db_producto.subtipologia_id)
+        tipologia = session.get(Tipologia, subtipologia.tipologia_id) if subtipologia else None
+        
+        radicado = "SIN_RADICADO"
+        if db_producto.entregable and db_producto.entregable.proyecto_id:
+            proyecto = session.get(ProyectoInterno, db_producto.entregable.proyecto_id)
+            if proyecto:
+                radicado = proyecto.radicado
+
+        tipo_codigo = tipologia.codigo if tipologia else "DOC"
+        anio = db_producto.fecha_publicacion or datetime.now().year
+        
+        # Extraer extension del archivo original
+        ext = file.filename.split('.')[-1] if '.' in file.filename else "pdf"
+        
+        # Formato: TIPOLOGIA-RADICADO-AÑO.ext
+        # Reemplazar caracteres problemáticos en el radicado si los hay
+        safe_radicado = radicado.replace("/", "_").replace("\\", "_")
+        new_filename = f"{tipo_codigo}-{safe_radicado}-{anio}.{ext}"
+        
+        # Guardar archivo temporalmente
+        temp_dir = os.path.join(os.getcwd(), "temp_uploads")
+        os.makedirs(temp_dir, exist_ok=True)
+        temp_file_path = os.path.join(temp_dir, new_filename)
+        
+        content = await file.read()
+        with open(temp_file_path, "wb") as f:
+            f.write(content)
+            
+        # Obtener configuración de Drive desde la BD o fallback
+        db_root = session.get(ConfiguracionSistema, "drive_root_folder_id")
+        folder_oficial = db_root.valor if db_root else os.getenv("DRIVE_FOLDER_OFICIAL", "")
+        
+        db_template = session.get(ConfiguracionSistema, "drive_folder_template")
+        template_str = db_template.valor if db_template else "{tipologia}/{anio}"
+        
+        # Reemplazar variables en la plantilla
+        ruta_parseada = template_str.format(
+            tipologia=tipo_codigo,
+            anio=str(anio)
+        )
+        # Convertir "A/B/C" en lista ["A", "B", "C"]
+        path_parts = [p.strip() for p in ruta_parseada.split("/") if p.strip()]
+    except Exception as e:
+        import traceback
+        raise HTTPException(status_code=500, detail=str(traceback.format_exc()))
+    
+    def process_drive_upload():
+        try:
+            from drive_service import upload_to_drive
+            from database import engine
+            from sqlmodel import Session
+            
+            link = upload_to_drive(temp_file_path, new_filename, root_folder_id=folder_oficial, path_parts=path_parts)
+            if link:
+                # Actualizamos la URL en un nuevo contexto de sesión usando el engine global (Supabase)
+                with Session(engine) as bg_session:
+                    prod = bg_session.get(ProductoBase, producto_id)
+                    if prod:
+                        prod.url_soporte = link
+                        bg_session.add(prod)
+                        bg_session.commit()
+            # Limpieza del archivo temporal
+            if os.path.exists(temp_file_path):
+                os.remove(temp_file_path)
+        except Exception as e:
+            print(f"Error en background task de Drive: {e}")
+
+    background_tasks.add_task(process_drive_upload)
+    
+    return {"mensaje": "Archivo recibido. Subiendo a Google Drive en segundo plano...", "filename_esperado": new_filename}
+
 @app.put("/api/productos/{producto_id}", tags=["Productos"])
 def actualizar_producto(producto_id: int, producto: ProductoCreate, session: SessionDep):
     # 1. Actualizar registro base
@@ -774,6 +979,8 @@ def actualizar_producto(producto_id: int, producto: ProductoCreate, session: Ses
     db_producto.fecha_publicacion = producto.fecha_publicacion
     db_producto.url_soporte = producto.url_soporte
     db_producto.subtipologia_id = producto.subtipologia_id
+    if hasattr(producto, "presupuesto_ejecutado"):
+        db_producto.presupuesto_ejecutado = producto.presupuesto_ejecutado
     
     # 2. Actualizar Relaciones con Grupos (Borrar y Reinsertar)
     session.exec(select(GrupoProducto).where(GrupoProducto.producto_id == producto_id))
@@ -870,33 +1077,20 @@ def obtener_tipologias(session: SessionDep):
 # ENDPOINTS: GESTIÓN INTERNA (CONVOCATORIAS)
 # ==========================================
 
-@app.get("/api/convocatorias", response_model=List[ConvocatoriaRead], tags=["Convocatorias"])
+@app.get("/api/convocatorias", response_model=List[ConvocatoriaListRead], tags=["Convocatorias"])
 def obtener_convocatorias(session: SessionDep):
     from sqlalchemy.orm import selectinload
-    query = select(ConvocatoriaBase).options(selectinload(ConvocatoriaBase.proyectos).selectinload(ProyectoInterno.entregables))
+    # Sólo cargamos los proyectos, no sus entregables o investigadores, para la vista de lista
+    query = select(ConvocatoriaBase).options(selectinload(ConvocatoriaBase.proyectos))
     db_convs = session.exec(query).all()
     result = []
     for c in db_convs:
-        result.append(ConvocatoriaRead(
+        result.append(ConvocatoriaListRead(
             id=c.id,
             nombre=c.nombre,
             anio=c.anio,
             activa=c.activa,
-            proyectos=[ProyectoInternoRead(
-                id=p.id,
-                radicado=p.radicado,
-                nombre_proyecto=p.nombre_proyecto,
-                fecha_apertura=p.fecha_apertura,
-                convocatoria_id=p.convocatoria_id,
-                entregables=[EntregableRead(
-                    id=e.id,
-                    proyecto_id=e.proyecto_id,
-                    descripcion=e.descripcion,
-                    fecha_pactada=e.fecha_pactada,
-                    estado=e.estado,
-                    producto_id=e.producto_id
-                ) for e in p.entregables]
-            ) for p in c.proyectos]
+            proyectos=[ProyectoInternoBasicRead(id=p.id, radicado=p.radicado, convocatoria_id=p.convocatoria_id) for p in c.proyectos]
         ))
     return result
 
@@ -995,7 +1189,7 @@ def obtener_convocatoria_por_id(convocatoria_id: int, session: SessionDep):
 @app.get("/api/proyectos", response_model=List[ProyectoInternoRead], tags=["Convocatorias"])
 def obtener_proyectos(session: SessionDep):
     from sqlalchemy.orm import selectinload
-    query = select(ProyectoInterno).options(selectinload(ProyectoInterno.entregables))
+    query = select(ProyectoInterno).options(selectinload(ProyectoInterno.entregables), selectinload(ProyectoInterno.investigadores))
     db_proyectos = session.exec(query).all()
     result = []
     for p in db_proyectos:
@@ -1005,6 +1199,17 @@ def obtener_proyectos(session: SessionDep):
             nombre_proyecto=p.nombre_proyecto,
             fecha_apertura=p.fecha_apertura,
             convocatoria_id=p.convocatoria_id,
+            tipo=p.tipo,
+            facultad_lider=p.facultad_lider,
+            facultades_articuladas=p.facultades_articuladas,
+            programa_lider=p.programa_lider,
+            programas_articulados=p.programas_articulados,
+            grupo_investigacion_lider=p.grupo_investigacion_lider,
+            grupos_investigacion_articulados=p.grupos_investigacion_articulados,
+            linea_investigacion=p.linea_investigacion,
+            duracion_proyecto=p.duracion_proyecto,
+            tipo_investigacion=p.tipo_investigacion,
+            presupuesto_total=p.presupuesto_total,
             entregables=[EntregableRead(
                 id=e.id,
                 proyecto_id=e.proyecto_id,
@@ -1012,7 +1217,19 @@ def obtener_proyectos(session: SessionDep):
                 fecha_pactada=e.fecha_pactada,
                 estado=e.estado,
                 producto_id=e.producto_id
-            ) for e in p.entregables]
+            ) for e in p.entregables],
+            investigadores=[ProyectoInvestigadorRead(
+                id=i.id,
+                proyecto_id=i.proyecto_id,
+                investigador_nombre=i.investigador_nombre,
+                investigador_cc=i.investigador_cc,
+                investigador_correo=i.investigador_correo,
+                rol=i.rol,
+                vinculacion=i.vinculacion,
+                horas_dedicacion_semanal=i.horas_dedicacion_semanal,
+                semanas_dedicacion=i.semanas_dedicacion,
+                horas_dedicacion_total=i.horas_dedicacion_total
+            ) for i in p.investigadores]
         ))
     return result
 
@@ -1022,27 +1239,74 @@ def crear_proyecto(proyecto: ProyectoInternoCreate, session: SessionDep):
         radicado=proyecto.radicado,
         nombre_proyecto=proyecto.nombre_proyecto,
         fecha_apertura=proyecto.fecha_apertura,
-        convocatoria_id=proyecto.convocatoria_id
+        convocatoria_id=proyecto.convocatoria_id,
+        tipo=proyecto.tipo,
+        facultad_lider=proyecto.facultad_lider,
+        facultades_articuladas=proyecto.facultades_articuladas,
+        programa_lider=proyecto.programa_lider,
+        programas_articulados=proyecto.programas_articulados,
+        grupo_investigacion_lider=proyecto.grupo_investigacion_lider,
+        grupos_investigacion_articulados=proyecto.grupos_investigacion_articulados,
+        linea_investigacion=proyecto.linea_investigacion,
+        duracion_proyecto=proyecto.duracion_proyecto,
+        tipo_investigacion=proyecto.tipo_investigacion,
+        presupuesto_total=proyecto.presupuesto_total
     )
     session.add(db_proyecto)
     session.commit()
     session.refresh(db_proyecto)
+    
+    if proyecto.investigadores:
+        for inv in proyecto.investigadores:
+            db_inv = ProyectoInvestigador(
+                proyecto_id=db_proyecto.id,
+                investigador_nombre=inv.investigador_nombre,
+                investigador_cc=inv.investigador_cc,
+                investigador_correo=inv.investigador_correo,
+                rol=inv.rol,
+                vinculacion=inv.vinculacion,
+                horas_dedicacion_semanal=inv.horas_dedicacion_semanal,
+                semanas_dedicacion=inv.semanas_dedicacion,
+                horas_dedicacion_total=inv.horas_dedicacion_total
+            )
+            session.add(db_inv)
+        session.commit()
+        
     return db_proyecto
 
 @app.get("/api/proyectos/{proyecto_id}", response_model=ProyectoInternoRead, tags=["Convocatorias"])
 def obtener_proyecto_por_id(proyecto_id: int, session: SessionDep):
     from sqlalchemy.orm import selectinload
-    query = select(ProyectoInterno).where(ProyectoInterno.id == proyecto_id).options(selectinload(ProyectoInterno.entregables))
+    query = select(ProyectoInterno).where(ProyectoInterno.id == proyecto_id).options(selectinload(ProyectoInterno.entregables), selectinload(ProyectoInterno.investigadores))
     db_proyecto = session.exec(query).first()
     if not db_proyecto:
         raise HTTPException(status_code=404, detail="Proyecto no encontrado")
         
+    presupuesto_ejecutado_total = 0.0
+    for e in db_proyecto.entregables:
+        if e.producto_id:
+            db_prod = session.get(ProductoBase, e.producto_id)
+            if db_prod and db_prod.presupuesto_ejecutado:
+                presupuesto_ejecutado_total += db_prod.presupuesto_ejecutado
+
     return ProyectoInternoRead(
         id=db_proyecto.id,
         radicado=db_proyecto.radicado,
         nombre_proyecto=db_proyecto.nombre_proyecto,
         fecha_apertura=db_proyecto.fecha_apertura,
         convocatoria_id=db_proyecto.convocatoria_id,
+        tipo=db_proyecto.tipo,
+        facultad_lider=db_proyecto.facultad_lider,
+        facultades_articuladas=db_proyecto.facultades_articuladas,
+        programa_lider=db_proyecto.programa_lider,
+        programas_articulados=db_proyecto.programas_articulados,
+        grupo_investigacion_lider=db_proyecto.grupo_investigacion_lider,
+        grupos_investigacion_articulados=db_proyecto.grupos_investigacion_articulados,
+        linea_investigacion=db_proyecto.linea_investigacion,
+        duracion_proyecto=db_proyecto.duracion_proyecto,
+        tipo_investigacion=db_proyecto.tipo_investigacion,
+        presupuesto_total=db_proyecto.presupuesto_total,
+        presupuesto_ejecutado=presupuesto_ejecutado_total,
         entregables=[EntregableRead(
             id=e.id,
             proyecto_id=e.proyecto_id,
@@ -1050,7 +1314,19 @@ def obtener_proyecto_por_id(proyecto_id: int, session: SessionDep):
             fecha_pactada=e.fecha_pactada,
             estado=e.estado,
             producto_id=e.producto_id
-        ) for e in db_proyecto.entregables]
+        ) for e in db_proyecto.entregables],
+        investigadores=[ProyectoInvestigadorRead(
+            id=i.id,
+            proyecto_id=i.proyecto_id,
+            investigador_nombre=i.investigador_nombre,
+            investigador_cc=i.investigador_cc,
+            investigador_correo=i.investigador_correo,
+            rol=i.rol,
+            vinculacion=i.vinculacion,
+            horas_dedicacion_semanal=i.horas_dedicacion_semanal,
+            semanas_dedicacion=i.semanas_dedicacion,
+            horas_dedicacion_total=i.horas_dedicacion_total
+        ) for i in db_proyecto.investigadores]
     )
 
 @app.put("/api/proyectos/{proyecto_id}", response_model=ProyectoInternoRead, tags=["Convocatorias"])
@@ -1059,17 +1335,44 @@ def actualizar_proyecto(proyecto_id: int, proyecto: ProyectoInternoUpdate, sessi
     if not db_proyecto:
         raise HTTPException(status_code=404, detail="Proyecto no encontrado")
     
-    update_data = proyecto.dict(exclude_unset=True)
+    update_data = proyecto.dict(exclude_unset=True, exclude={"investigadores"})
     for key, value in update_data.items():
         setattr(db_proyecto, key, value)
         
+    if proyecto.investigadores is not None:
+        # Delete existing investigadores
+        session.exec(sqlalchemy.delete(ProyectoInvestigador).where(ProyectoInvestigador.proyecto_id == proyecto_id))
+        
+        # Add new ones
+        for inv in proyecto.investigadores:
+            db_inv = ProyectoInvestigador(
+                proyecto_id=proyecto_id,
+                investigador_nombre=inv.investigador_nombre,
+                investigador_cc=inv.investigador_cc,
+                investigador_correo=inv.investigador_correo,
+                rol=inv.rol,
+                vinculacion=inv.vinculacion,
+                horas_dedicacion_semanal=inv.horas_dedicacion_semanal,
+                semanas_dedicacion=inv.semanas_dedicacion,
+                horas_dedicacion_total=inv.horas_dedicacion_total
+            )
+            session.add(db_inv)
+            
     session.add(db_proyecto)
     session.commit()
     session.refresh(db_proyecto)
     
     from sqlalchemy.orm import selectinload
-    query = select(ProyectoInterno).where(ProyectoInterno.id == proyecto_id).options(selectinload(ProyectoInterno.entregables))
+    query = select(ProyectoInterno).where(ProyectoInterno.id == proyecto_id).options(selectinload(ProyectoInterno.entregables), selectinload(ProyectoInterno.investigadores))
     db_proyecto_full = session.exec(query).first()
+    
+    presupuesto_ejecutado_total = 0.0
+    if db_proyecto_full:
+        for e in db_proyecto_full.entregables:
+            if e.producto_id:
+                db_prod = session.get(ProductoBase, e.producto_id)
+                if db_prod and db_prod.presupuesto_ejecutado:
+                    presupuesto_ejecutado_total += db_prod.presupuesto_ejecutado
     
     return ProyectoInternoRead(
         id=db_proyecto_full.id,
@@ -1077,6 +1380,18 @@ def actualizar_proyecto(proyecto_id: int, proyecto: ProyectoInternoUpdate, sessi
         nombre_proyecto=db_proyecto_full.nombre_proyecto,
         fecha_apertura=db_proyecto_full.fecha_apertura,
         convocatoria_id=db_proyecto_full.convocatoria_id,
+        tipo=db_proyecto_full.tipo,
+        facultad_lider=db_proyecto_full.facultad_lider,
+        facultades_articuladas=db_proyecto_full.facultades_articuladas,
+        programa_lider=db_proyecto_full.programa_lider,
+        programas_articulados=db_proyecto_full.programas_articulados,
+        grupo_investigacion_lider=db_proyecto_full.grupo_investigacion_lider,
+        grupos_investigacion_articulados=db_proyecto_full.grupos_investigacion_articulados,
+        linea_investigacion=db_proyecto_full.linea_investigacion,
+        duracion_proyecto=db_proyecto_full.duracion_proyecto,
+        tipo_investigacion=db_proyecto_full.tipo_investigacion,
+        presupuesto_total=db_proyecto_full.presupuesto_total,
+        presupuesto_ejecutado=presupuesto_ejecutado_total,
         entregables=[EntregableRead(
             id=e.id,
             proyecto_id=e.proyecto_id,
@@ -1084,7 +1399,19 @@ def actualizar_proyecto(proyecto_id: int, proyecto: ProyectoInternoUpdate, sessi
             fecha_pactada=e.fecha_pactada,
             estado=e.estado,
             producto_id=e.producto_id
-        ) for e in db_proyecto_full.entregables]
+        ) for e in db_proyecto_full.entregables],
+        investigadores=[ProyectoInvestigadorRead(
+            id=i.id,
+            proyecto_id=i.proyecto_id,
+            investigador_nombre=i.investigador_nombre,
+            investigador_cc=i.investigador_cc,
+            investigador_correo=i.investigador_correo,
+            rol=i.rol,
+            vinculacion=i.vinculacion,
+            horas_dedicacion_semanal=i.horas_dedicacion_semanal,
+            semanas_dedicacion=i.semanas_dedicacion,
+            horas_dedicacion_total=i.horas_dedicacion_total
+        ) for i in db_proyecto_full.investigadores]
     )
 
 @app.delete("/api/proyectos/{proyecto_id}", tags=["Convocatorias"])
@@ -1145,3 +1472,94 @@ def obtener_entregables(session: SessionDep):
         estado=e.estado,
         producto_id=e.producto_id
     ) for e in db_entregables]
+
+
+# ==========================================
+# RUTAS DE CONFIGURACIÓN GLOBAL (SISTEMA)
+# ==========================================
+
+@app.get('/api/configuracion', response_model=List[ConfiguracionResponse], tags=['Configuracion'])
+def obtener_configuracion(session: SessionDep):
+    return session.exec(select(ConfiguracionSistema)).all()
+
+@app.put('/api/configuracion', tags=['Configuracion'])
+def actualizar_configuracion(configs: Dict[str, str], session: SessionDep):
+    """
+    Recibe un diccionario con pares {clave: valor} y actualiza la configuración.
+    """
+    for clave, nuevo_valor in configs.items():
+        db_conf = session.get(ConfiguracionSistema, clave)
+        if db_conf:
+            db_conf.valor = nuevo_valor
+            session.add(db_conf)
+    session.commit()
+    return {"mensaje": "Configuraciones actualizadas exitosamente"}
+
+
+# ==========================================
+# RUTAS DE FACULTADES Y PROGRAMAS
+# ==========================================
+
+@app.get('/api/facultades', response_model=List[FacultadResponse], tags=['Configuracion'])
+def obtener_facultades(session: SessionDep):
+    return session.exec(select(Facultad)).all()
+
+@app.post('/api/facultades', response_model=FacultadResponse, tags=['Configuracion'])
+def crear_facultad(fac: FacultadCreate, session: SessionDep):
+    db_fac = Facultad(**fac.model_dump())
+    session.add(db_fac)
+    session.commit()
+    session.refresh(db_fac)
+    return db_fac
+
+@app.put('/api/facultades/{facultad_id}', response_model=FacultadResponse, tags=['Configuracion'])
+def actualizar_facultad(facultad_id: int, fac: FacultadCreate, session: SessionDep):
+    db_fac = session.get(Facultad, facultad_id)
+    if not db_fac:
+        raise HTTPException(status_code=404, detail='Facultad no encontrada')
+    db_fac.nombre = fac.nombre
+    db_fac.activa = fac.activa
+    session.commit()
+    session.refresh(db_fac)
+    return db_fac
+
+@app.get('/api/programas', response_model=List[ProgramaResponse], tags=['Configuracion'])
+def obtener_programas(session: SessionDep):
+    return session.exec(select(Programa)).all()
+
+@app.post('/api/programas', response_model=ProgramaResponse, tags=['Configuracion'])
+def crear_programa(prog: ProgramaCreate, session: SessionDep):
+    db_prog = Programa(**prog.model_dump())
+    session.add(db_prog)
+    session.commit()
+    session.refresh(db_prog)
+    return db_prog
+
+@app.put('/api/programas/{programa_id}', response_model=ProgramaResponse, tags=['Configuracion'])
+def actualizar_programa(programa_id: int, prog: ProgramaCreate, session: SessionDep):
+    db_prog = session.get(Programa, programa_id)
+    if not db_prog:
+        raise HTTPException(status_code=404, detail='Programa no encontrado')
+    db_prog.nombre = prog.nombre
+    db_prog.facultad_id = prog.facultad_id
+    db_prog.activa = prog.activa
+    session.commit()
+    session.refresh(db_prog)
+    return db_prog
+@app.delete('/api/facultades/{facultad_id}', tags=['Configuracion'])
+def eliminar_facultad(facultad_id: int, session: SessionDep):
+    db_fac = session.get(Facultad, facultad_id)
+    if not db_fac:
+        raise HTTPException(status_code=404, detail='Facultad no encontrada')
+    session.delete(db_fac)
+    session.commit()
+    return {'ok': True}
+
+@app.delete('/api/programas/{programa_id}', tags=['Configuracion'])
+def eliminar_programa(programa_id: int, session: SessionDep):
+    db_prog = session.get(Programa, programa_id)
+    if not db_prog:
+        raise HTTPException(status_code=404, detail='Programa no encontrado')
+    session.delete(db_prog)
+    session.commit()
+    return {'ok': True}
