@@ -40,6 +40,8 @@ export function ProductoForm({
     subtipologia_id: "",
     entregable_id: "",
     presupuesto_ejecutado: "",
+    pais: "Colombia",
+    ambito: "Nacional",
     grupos: [] as number[],
     autores: [] as number[]
   })
@@ -66,7 +68,7 @@ export function ProductoForm({
         }
       })
       setProyectos(allProyectos)
-      setEntregables(entr.filter((e: any) => e.estado === 'Pendiente'))
+      setEntregables(entr)
     }).catch(console.error)
     
     if (productoId) {
@@ -77,13 +79,16 @@ export function ProductoForm({
             titulo: data.titulo || "",
             fecha_publicacion: data.fecha_publicacion || "",
             url_soporte: data.url_soporte || "",
-            url_soporte: data.url_soporte || "",
-            entregable_id: "",
+            entregable_id: data.entregable_id ? data.entregable_id.toString() : "",
             subtipologia_id: data.subtipologia_id ? data.subtipologia_id.toString() : "",
-            presupuesto_ejecutado: data.presupuesto_ejecutado ? data.presupuesto_ejecutado.toString() : "",
+            presupuesto_ejecutado: data.presupuesto_ejecutado !== undefined && data.presupuesto_ejecutado !== null ? data.presupuesto_ejecutado.toString() : "",
+            pais: data.pais || "Colombia",
+            ambito: data.ambito || "Nacional",
             grupos: data.grupos || [],
             autores: data.autores || []
           })
+          if (data.convocatoria_id) setSelectedConvocatoria(data.convocatoria_id.toString())
+          if (data.proyecto_id) setSelectedProyecto(data.proyecto_id.toString())
           
           if (data.detalles_especificos) {
             setSpecificData(data.detalles_especificos)
@@ -141,10 +146,12 @@ export function ProductoForm({
       titulo: baseData.titulo,
       fecha_publicacion: baseData.fecha_publicacion || null,
       url_soporte: baseData.url_soporte || null,
+      subtipologia_id: baseData.subtipologia_id ? parseInt(baseData.subtipologia_id) : null,
       entregable_id: baseData.entregable_id === 'adicional' ? null : (baseData.entregable_id ? parseInt(baseData.entregable_id) : null),
       proyecto_id: selectedProyecto ? parseInt(selectedProyecto) : null,
-      subtipologia_id: parseInt(baseData.subtipologia_id),
       presupuesto_ejecutado: baseData.presupuesto_ejecutado ? parseFloat(baseData.presupuesto_ejecutado) : 0,
+      pais: baseData.pais,
+      ambito: baseData.ambito,
       grupos: baseData.grupos,
       autores: baseData.autores,
       detalles_especificos: {
@@ -233,6 +240,29 @@ export function ProductoForm({
                 onChange={e => setBaseData({ ...baseData, fecha_publicacion: e.target.value })}
               />
             </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">País</label>
+              <Input 
+                placeholder="Ej: Colombia"
+                value={baseData.pais}
+                onChange={e => setBaseData({ ...baseData, pais: e.target.value })}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Ámbito</label>
+              <select 
+                className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                value={baseData.ambito}
+                onChange={e => setBaseData({ ...baseData, ambito: e.target.value })}
+              >
+                <option value="Nacional">Nacional</option>
+                <option value="Internacional">Internacional</option>
+                <option value="Regional">Regional</option>
+                <option value="Local">Local</option>
+              </select>
+            </div>
           </div>
           
           <div className="space-y-4">
@@ -285,7 +315,7 @@ export function ProductoForm({
                   disabled={!selectedProyecto}
                 >
                   <option value="">{selectedProyecto ? "Seleccione entregable..." : "Seleccione primero proyecto..."}</option>
-                  {entregables.filter(e => e.proyecto_id.toString() === selectedProyecto).map(e => (
+                  {entregables.filter(e => e.proyecto_id.toString() === selectedProyecto && (e.estado === 'Pendiente' || e.id.toString() === baseData.entregable_id)).map(e => (
                     <option key={e.id} value={e.id}>{e.descripcion}</option>
                   ))}
                   {selectedProyecto && (

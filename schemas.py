@@ -65,6 +65,8 @@ class ProductoBaseSchema(BaseModel):
     subtipologia_id: Optional[int] = None
     estado: str = "Registrado"
     presupuesto_ejecutado: Optional[float] = 0.0
+    pais: Optional[str] = "Colombia"
+    ambito: Optional[str] = "Nacional"
 
 class ProductoCreate(ProductoBaseSchema):
     grupos: List[int] = []
@@ -83,6 +85,9 @@ class ProductoDetailRead(ProductoRead):
     grupos: List[int] = []
     autores: List[int] = []
     detalles_especificos: Dict[str, Any] = {}
+    entregable_id: Optional[str] = None
+    proyecto_id: Optional[int] = None
+    convocatoria_id: Optional[int] = None
 
 # ==========================================
 # SCHEMAS PARA TIPOLOGÃAS

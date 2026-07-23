@@ -1,4 +1,4 @@
-﻿from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any
 from sqlmodel import Field, SQLModel, Relationship
 from sqlalchemy import Column, JSON
 
@@ -119,6 +119,8 @@ class ProductoBase(SQLModel, table=True):
     nombre_proyecto_interno: Optional[str] = Field(default=None)
     url_soporte: Optional[str] = Field(default=None, description="Enlace pÃºblico Drive")
     presupuesto_ejecutado: Optional[float] = Field(default=0.0, description="Costo o presupuesto ejecutado de este producto")
+    pais: Optional[str] = Field(default="Colombia", description="País donde se realizó o publicó el producto")
+    ambito: Optional[str] = Field(default="Nacional", description="Ámbito de impacto: Nacional, Internacional, Regional, etc.")
     
     subtipologia_id: Optional[int] = Field(default=None, foreign_key="subtipologias.id")
     subtipologia: Optional[Subtipologia] = Relationship()

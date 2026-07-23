@@ -671,7 +671,9 @@ def crear_producto(producto: ProductoCreate, session: SessionDep):
         fecha_publicacion=producto.fecha_publicacion,
         url_soporte=producto.url_soporte,
         subtipologia_id=producto.subtipologia_id,
-        presupuesto_ejecutado=producto.presupuesto_ejecutado
+        presupuesto_ejecutado=producto.presupuesto_ejecutado,
+        pais=producto.pais,
+        ambito=producto.ambito
     )
     session.add(db_producto)
     session.commit()
@@ -686,7 +688,7 @@ def crear_producto(producto: ProductoCreate, session: SessionDep):
             session.add(db_entregable)
     elif producto.proyecto_id:
         nuevo_entregable = Entregable(
-            nombre_entregable="Producto Adicional (Fuera de los compromisos)",
+            descripcion="Producto Adicional (Fuera de los compromisos)",
             estado="Entregado",
             proyecto_id=producto.proyecto_id,
             producto_id=db_producto.id
@@ -867,7 +869,24 @@ def obtener_producto_por_id(producto_id: int, session: SessionDep):
                     "isbn_mayor": hijo.isbn_mayor,
                     "url_capitulo": hijo.url_capitulo
                 }
+    # Obtener Entregable, Proyecto y Convocatoria asociados
+    entregable_id_val = None
+    proyecto_id_val = None
+    convocatoria_id_val = None
     
+    entregable = session.exec(select(Entregable).where(Entregable.producto_id == producto_id)).first()
+    if entregable:
+        proyecto_id_val = entregable.proyecto_id
+        if entregable.descripcion == "Producto Adicional (Fuera de los compromisos)":
+            entregable_id_val = "adicional"
+        else:
+            entregable_id_val = str(entregable.id)
+            
+        if proyecto_id_val:
+            proyecto = session.get(ProyectoInterno, proyecto_id_val)
+            if proyecto:
+                convocatoria_id_val = proyecto.convocatoria_id
+                
     return ProductoDetailRead(
         id=prod.id,
         titulo=prod.titulo,
@@ -877,10 +896,14 @@ def obtener_producto_por_id(producto_id: int, session: SessionDep):
         fecha_publicacion=prod.fecha_publicacion,
         url_soporte=prod.url_soporte,
         estado="Publicado",
+        presupuesto_ejecutado=prod.presupuesto_ejecutado,
         fecha_registro=datetime.strptime(prod.fecha_publicacion, "%Y") if prod.fecha_publicacion and prod.fecha_publicacion.isdigit() else datetime.now(),
         grupos=grupos_ids,
         autores=autores_ids,
-        detalles_especificos=detalles
+        detalles_especificos=detalles,
+        entregable_id=entregable_id_val,
+        proyecto_id=proyecto_id_val,
+        convocatoria_id=convocatoria_id_val
     )
 
 @app.post("/api/productos/{producto_id}/evidencia", tags=["Productos"])
@@ -900,8 +923,9 @@ async def subir_evidencia_producto(
         tipologia = session.get(Tipologia, subtipologia.tipologia_id) if subtipologia else None
         
         radicado = "SIN_RADICADO"
-        if db_producto.entregable and db_producto.entregable.proyecto_id:
-            proyecto = session.get(ProyectoInterno, db_producto.entregable.proyecto_id)
+        entregable = session.exec(select(Entregable).where(Entregable.producto_id == producto_id)).first()
+        if entregable and entregable.proyecto_id:
+            proyecto = session.get(ProyectoInterno, entregable.proyecto_id)
             if proyecto:
                 radicado = proyecto.radicado
 
@@ -981,6 +1005,55 @@ def actualizar_producto(producto_id: int, producto: ProductoCreate, session: Ses
     db_producto.subtipologia_id = producto.subtipologia_id
     if hasattr(producto, "presupuesto_ejecutado"):
         db_producto.presupuesto_ejecutado = producto.presupuesto_ejecutado
+    if hasattr(producto, "pais"):
+        db_producto.pais = producto.pais
+    if hasattr(producto, "ambito"):
+        db_producto.ambito = producto.ambito
+        
+    # 1.5 Actualizar Entregable / Proyecto
+    entregables_actuales = session.exec(select(Entregable).where(Entregable.producto_id == producto_id)).all()
+    necesita_nuevo = True
+    
+    # Check if we already have the EXACT link we need
+    for e in entregables_actuales:
+        if producto.entregable_id and e.id == producto.entregable_id:
+            necesita_nuevo = False
+            break
+        elif not producto.entregable_id and producto.proyecto_id and e.proyecto_id == producto.proyecto_id and e.descripcion == "Producto Adicional (Fuera de los compromisos)":
+            necesita_nuevo = False
+            break
+
+    # Unlink everything that is NOT the correct one
+    for e in entregables_actuales:
+        if not necesita_nuevo:
+            # If we don't need a new one, we must keep the correct one and unlink the rest
+            if producto.entregable_id and e.id == producto.entregable_id:
+                continue
+            if not producto.entregable_id and producto.proyecto_id and e.proyecto_id == producto.proyecto_id and e.descripcion == "Producto Adicional (Fuera de los compromisos)":
+                continue
+                
+        e.producto_id = None
+        if e.descripcion == "Producto Adicional (Fuera de los compromisos)":
+            session.delete(e)
+        else:
+            e.estado = "Pendiente"
+            session.add(e)
+            
+    if necesita_nuevo:
+        if producto.entregable_id:
+            db_entregable = session.get(Entregable, producto.entregable_id)
+            if db_entregable:
+                db_entregable.estado = "Entregado"
+                db_entregable.producto_id = db_producto.id
+                session.add(db_entregable)
+        elif producto.proyecto_id:
+            nuevo_entregable = Entregable(
+                descripcion="Producto Adicional (Fuera de los compromisos)",
+                estado="Entregado",
+                proyecto_id=producto.proyecto_id,
+                producto_id=db_producto.id
+            )
+            session.add(nuevo_entregable)
     
     # 2. Actualizar Relaciones con Grupos (Borrar y Reinsertar)
     session.exec(select(GrupoProducto).where(GrupoProducto.producto_id == producto_id))
@@ -1060,6 +1133,16 @@ def eliminar_producto(producto_id: int, session: SessionDep):
     for model in [GncArticulo, GncLibro, GncCapitulo]:
         hijo = session.exec(select(model).where(model.producto_id == producto_id)).first()
         if hijo: session.delete(hijo)
+            
+    # Actualizar o borrar el Entregable asociado
+    entregables_actuales = session.exec(select(Entregable).where(Entregable.producto_id == producto_id)).all()
+    for e in entregables_actuales:
+        e.producto_id = None
+        if e.descripcion == "Producto Adicional (Fuera de los compromisos)":
+            session.delete(e)
+        else:
+            e.estado = "Pendiente"
+            session.add(e)
             
     # Borrar registro base
     session.delete(db_producto)
