@@ -4,12 +4,13 @@ import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { CheckCircle2, Clock, Plus, ExternalLink, Pencil, Trash2, Users, Building, Banknote, Briefcase, X } from 'lucide-react';
+import { CheckCircle2, Clock, Plus, ExternalLink, Pencil, Trash2, Users, Building, Banknote, Briefcase, X, Download } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import Link from 'next/link';
 import { Modal } from '@/components/ui/Modal';
 import { MultiSelectSearch } from '@/components/ui/MultiSelectSearch';
+import { Badge } from '@/components/ui/Badge';
 
 // Toggle para habilitar/deshabilitar la opción de eliminar
 const ENABLE_DELETE = true;
@@ -17,7 +18,7 @@ const ENABLE_DELETE = true;
 export function ProyectoDetailClient({ initialData }: { initialData: any }) {
   const [proyecto, setProyecto] = useState(initialData);
   const [isCreating, setIsCreating] = useState(false);
-  const [newEntregable, setNewEntregable] = useState({ descripcion: '', fecha_pactada: '' });
+  const [newEntregable, setNewEntregable] = useState({ descripcion: '', fecha_inicio: '', fecha_entrega: '', tipologia_esperada: '', subtipologia_esperada: '' });
   const [editingEntregable, setEditingEntregable] = useState<any>(null);
   
   // States for editing project
@@ -27,13 +28,15 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
   const [programas, setProgramas] = useState<any[]>([]);
   const [grupos, setGrupos] = useState<any[]>([]);
   const [investigadores, setInvestigadores] = useState<any[]>([]);
+  const [tipologias, setTipologias] = useState<any[]>([]);
 
   React.useEffect(() => {
-    Promise.all([api.getFacultades(), api.getProgramas(), api.getGrupos(), api.getInvestigadores()]).then(([facs, progs, grps, invs]) => {
+    Promise.all([api.getFacultades(), api.getProgramas(), api.getGrupos(), api.getInvestigadores(), api.getTipologias()]).then(([facs, progs, grps, invs, tips]) => {
       setFacultades(facs);
       setProgramas(progs);
       setGrupos(grps);
       setInvestigadores(invs);
+      setTipologias(tips);
     }).catch(console.error);
   }, []);
 
@@ -58,7 +61,7 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
         entregables: [...proyecto.entregables, created]
       });
       setIsCreating(false);
-      setNewEntregable({ descripcion: '', fecha_pactada: '' });
+      setNewEntregable({ descripcion: '', fecha_inicio: '', fecha_entrega: '', tipologia_esperada: '', subtipologia_esperada: '' });
       router.refresh();
     } catch (error) {
       console.error(error);
@@ -70,8 +73,8 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
     if (!editingEntregable) return;
     try {
       const data = {
-        descripcion: editingEntregable.descripcion,
-        fecha_pactada: editingEntregable.fecha_pactada || null
+        fecha_inicio: editingEntregable.fecha_inicio || null,
+        fecha_entrega: editingEntregable.fecha_entrega || null
       };
       await api.updateEntregable(editingEntregable.id, data);
       
@@ -162,12 +165,31 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
               <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-semibold rounded-full">
                 {proyecto.tipo || 'Proyecto'}
               </span>
-              <span className="text-slate-500 font-medium">{proyecto.radicado}</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">{proyecto.nombre_proyecto}</h1>
-            <p className="text-slate-500 mt-2">Apertura: {proyecto.fecha_apertura || 'No definida'}</p>
+            <div className="flex items-start justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white leading-tight">{proyecto.nombre_proyecto}</h2>
+              </div>
+              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 whitespace-nowrap ml-4">
+                Radicado: {proyecto.radicado}
+              </Badge>
+            </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-2">
+            <Button 
+              onClick={() => {
+                const url = api.exportarProyectoConsolidadoUrl(proyecto.id);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `consolidado_proyecto_${proyecto.id}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+              }} 
+              className="bg-green-600 hover:bg-green-700 text-white gap-2 w-full sm:w-auto"
+            >
+              <Download className="h-4 w-4" /> Exportar Consolidado
+            </Button>
             <Button onClick={() => setEditingProyecto(proyecto)} variant="outline" className="gap-2 w-full sm:w-auto">
               <Pencil className="h-4 w-4" /> Editar Proyecto
             </Button>
@@ -208,8 +230,9 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
             <div className="flex items-start gap-3">
               <Clock className="w-5 h-5 text-slate-400 mt-0.5" />
               <div>
-                <p className="text-xs text-slate-500 uppercase font-semibold">Duración y Tipo</p>
-                <p className="font-medium">{proyecto.duracion_proyecto || 'N/A'}</p>
+                <p className="text-xs text-slate-500 uppercase font-semibold">Fechas del Proyecto</p>
+                <p className="font-medium">Inicio: {proyecto.fecha_inicio || 'N/A'}</p>
+                <p className="font-medium">Fin: {proyecto.fecha_fin || 'N/A'}</p>
                 <p className="text-sm text-slate-500">{proyecto.tipo_investigacion}</p>
               </div>
             </div>
@@ -315,8 +338,26 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
                 <Input value={newEntregable.descripcion} onChange={e => setNewEntregable({...newEntregable, descripcion: e.target.value})} placeholder="Ej: Artículo Q1, Ponencia, etc." />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Fecha Pactada (Opcional)</label>
-                <Input type="date" value={newEntregable.fecha_pactada} onChange={e => setNewEntregable({...newEntregable, fecha_pactada: e.target.value})} />
+                <label className="text-sm font-medium">Fecha de Inicio (Opcional)</label>
+                <Input type="date" value={newEntregable.fecha_inicio} onChange={e => setNewEntregable({...newEntregable, fecha_inicio: e.target.value})} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Fecha de Entrega (Opcional)</label>
+                <Input type="date" value={newEntregable.fecha_entrega} onChange={e => setNewEntregable({...newEntregable, fecha_entrega: e.target.value})} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Tipología Esperada</label>
+                <select className="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm" value={newEntregable.tipologia_esperada || ''} onChange={e => setNewEntregable({...newEntregable, tipologia_esperada: e.target.value, subtipologia_esperada: ''})}>
+                  <option value="">Seleccione una tipología...</option>
+                  {tipologias.map(t => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Subtipología Esperada</label>
+                <select className="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm" value={newEntregable.subtipologia_esperada || ''} onChange={e => setNewEntregable({...newEntregable, subtipologia_esperada: e.target.value})} disabled={!newEntregable.tipologia_esperada}>
+                  <option value="">Seleccione una subtipología...</option>
+                  {tipologias.find(t => t.id.toString() === String(newEntregable.tipologia_esperada))?.subtipologias?.map(s => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+                </select>
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -353,8 +394,8 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
                         <h4 className="font-bold text-slate-800 dark:text-slate-100 leading-tight mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{entregable.descripcion}</h4>
                         <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
                           <Clock className="w-3.5 h-3.5 opacity-70" />
-                          {entregable.fecha_pactada ? (
-                            <span>{new Date(entregable.fecha_pactada).toLocaleDateString()}</span>
+                          {entregable.fecha_inicio || entregable.fecha_entrega ? (
+                            <span>{entregable.fecha_inicio ? new Date(entregable.fecha_inicio).toLocaleDateString() : 'N/A'} - {entregable.fecha_entrega ? new Date(entregable.fecha_entrega).toLocaleDateString() : 'N/A'}</span>
                           ) : (
                             <span className="italic opacity-80">Por definir</span>
                           )}
@@ -431,12 +472,34 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Fecha Pactada</label>
+              <label className="text-sm font-medium">Fecha de Inicio</label>
               <Input 
                 type="date" 
-                value={editingEntregable?.fecha_pactada || ''} 
-                onChange={e => setEditingEntregable({...editingEntregable, fecha_pactada: e.target.value})} 
+                value={editingEntregable?.fecha_inicio || ''} 
+                onChange={e => setEditingEntregable({...editingEntregable, fecha_inicio: e.target.value})} 
               />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Fecha de Entrega</label>
+              <Input 
+                type="date" 
+                value={editingEntregable?.fecha_entrega || ''} 
+                onChange={e => setEditingEntregable({...editingEntregable, fecha_entrega: e.target.value})} 
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Tipología Esperada</label>
+              <select className="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm" value={editingEntregable?.tipologia_esperada || ''} onChange={e => setEditingEntregable({...editingEntregable, tipologia_esperada: e.target.value, subtipologia_esperada: ''})}>
+                <option value="">Seleccione una tipología...</option>
+                {tipologias.map(t => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Subtipología Esperada</label>
+              <select className="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm" value={editingEntregable?.subtipologia_esperada || ''} onChange={e => setEditingEntregable({...editingEntregable, subtipologia_esperada: e.target.value})} disabled={!editingEntregable?.tipologia_esperada}>
+                <option value="">Seleccione una subtipología...</option>
+                {tipologias.find(t => t.id.toString() === String(editingEntregable?.tipologia_esperada))?.subtipologias?.map(s => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+              </select>
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
@@ -479,8 +542,12 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
                   <Input placeholder="Ej: Investigación Aplicada" value={editingProyecto.tipo_investigacion || ''} onChange={e => setEditingProyecto({...editingProyecto, tipo_investigacion: e.target.value})} />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Duración del Proyecto</label>
-                  <Input placeholder="Ej: 10 meses" value={editingProyecto.duracion_proyecto || ''} onChange={e => setEditingProyecto({...editingProyecto, duracion_proyecto: e.target.value})} />
+                  <label className="text-sm font-medium">Fecha de Inicio</label>
+                  <Input type="date" value={editingProyecto.fecha_inicio || ''} onChange={e => setEditingProyecto({...editingProyecto, fecha_inicio: e.target.value})} />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Fecha Fin</label>
+                  <Input type="date" value={editingProyecto.fecha_fin || ''} onChange={e => setEditingProyecto({...editingProyecto, fecha_fin: e.target.value})} />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Presupuesto Total</label>
@@ -497,10 +564,6 @@ export function ProyectoDetailClient({ initialData }: { initialData: any }) {
                       }} 
                     />
                   </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Fecha de Apertura</label>
-                  <Input type="date" value={editingProyecto.fecha_apertura || ''} onChange={e => setEditingProyecto({...editingProyecto, fecha_apertura: e.target.value})} />
                 </div>
               </div>
             )}

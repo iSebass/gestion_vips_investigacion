@@ -48,3 +48,4 @@ client_secret.json
 token.json
 temp_uploads/
 documentoBOT.txt
+*.db

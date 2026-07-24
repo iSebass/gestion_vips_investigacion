@@ -10,6 +10,7 @@ export function Sidebar() {
     { href: '/investigadores', label: 'Investigadores', icon: '👥' },
     { href: '/productos', label: 'Producción', icon: '📝' },
     { href: '/convocatorias', label: 'Convocatorias Internas', icon: '🎯' },
+    { href: '/reportes', label: 'Reportes y Analítica', icon: '📈' },
   ];
 
   return (

@@ -14,6 +14,8 @@ const TIPOLOGIAS = [
 
 import { api, Tipologia } from '@/lib/api'
 import { Modal } from '@/components/ui/Modal'
+import { ExportModal } from '@/components/ui/ExportModal'
+import { Download } from 'lucide-react'
 import { ProductoForm } from '@/components/forms/ProductoForm'
 
 interface ProductosClientProps {
@@ -32,6 +34,7 @@ export function ProductosClient({ initialData, currentTipo, tipologias }: Produc
   const [editingProductId, setEditingProductId] = useState<number | null>(null)
   const [productToDelete, setProductToDelete] = useState<number | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false)
   
   const handleSelectTipo = (tipo: string) => {
     setActiveSubtipo(null) // Reset sub-filter when main category changes
@@ -112,17 +115,26 @@ export function ProductosClient({ initialData, currentTipo, tipologias }: Produc
           <p className="text-slate-500 dark:text-slate-400">Selecciona una tipología para explorar o registrar productos.</p>
         </div>
         
-        {currentTipo && (
-          <button 
-            onClick={() => {
-              setEditingProductId(null)
-              setIsModalOpen(true)
-            }}
-            className="btn-primary flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl shadow-md transition-all font-medium animate-in slide-in-from-right-4"
-          >
-            <span>+</span> Registrar {activeTipologiaInfo?.short}
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+            <button
+              onClick={() => setIsExportModalOpen(true)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl shadow-sm transition-all font-medium text-sm"
+            >
+              <Download className="w-4 h-4" />
+              Exportar
+            </button>
+            {currentTipo && (
+              <button 
+                onClick={() => {
+                  setEditingProductId(null)
+                  setIsModalOpen(true)
+                }}
+                className="btn-primary flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl shadow-md transition-all font-medium animate-in slide-in-from-right-4"
+              >
+                <span>+</span> Registrar {activeTipologiaInfo?.short}
+              </button>
+            )}
+          </div>
       </header>
 
       {/* Tipologias Filter Cards */}
@@ -350,6 +362,20 @@ export function ProductosClient({ initialData, currentTipo, tipologias }: Produc
           </div>
         </div>
       </Modal>
+
+      <ExportModal 
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        onExport={(tipologias) => {
+          const url = api.exportarProductosUrl(tipologias);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'productos.xlsx';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }}
+      />
     </div>
   )
 }

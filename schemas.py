@@ -140,8 +140,11 @@ class InvestigadorDashboardResponse(BaseModel):
 # ==========================================
 class EntregableBase(BaseModel):
     descripcion: str
-    fecha_pactada: Optional[str] = None
+    fecha_inicio: Optional[str] = None
+    fecha_entrega: Optional[str] = None
     estado: str = "Pendiente"
+    tipologia_esperada: Optional[str] = None
+    subtipologia_esperada: Optional[str] = None
     producto_id: Optional[int] = None
 
 class EntregableCreate(EntregableBase):
@@ -196,7 +199,6 @@ class ProgramaResponse(ProgramaBase):
 class ProyectoInternoBase(BaseModel):
     radicado: str
     nombre_proyecto: str
-    fecha_apertura: Optional[str] = None
     convocatoria_id: int
     tipo: Optional[str] = None
     facultad_lider: Optional[str] = None
@@ -206,7 +208,8 @@ class ProyectoInternoBase(BaseModel):
     grupo_investigacion_lider: Optional[str] = None
     grupos_investigacion_articulados: Optional[str] = None
     linea_investigacion: Optional[str] = None
-    duracion_proyecto: Optional[str] = None
+    fecha_inicio: Optional[str] = None
+    fecha_fin: Optional[str] = None
     tipo_investigacion: Optional[str] = None
     presupuesto_total: Optional[float] = None
 
@@ -216,7 +219,6 @@ class ProyectoInternoCreate(ProyectoInternoBase):
 class ProyectoInternoUpdate(BaseModel):
     radicado: Optional[str] = None
     nombre_proyecto: Optional[str] = None
-    fecha_apertura: Optional[str] = None
     convocatoria_id: Optional[int] = None
     tipo: Optional[str] = None
     facultad_lider: Optional[str] = None
@@ -226,7 +228,8 @@ class ProyectoInternoUpdate(BaseModel):
     grupo_investigacion_lider: Optional[str] = None
     grupos_investigacion_articulados: Optional[str] = None
     linea_investigacion: Optional[str] = None
-    duracion_proyecto: Optional[str] = None
+    fecha_inicio: Optional[str] = None
+    fecha_fin: Optional[str] = None
     tipo_investigacion: Optional[str] = None
     presupuesto_total: Optional[float] = None
     investigadores: Optional[List[ProyectoInvestigadorCreate]] = None
@@ -240,6 +243,8 @@ class ProyectoInternoRead(ProyectoInternoBase):
 class ConvocatoriaBase(BaseModel):
     nombre: str
     anio: int
+    fecha_inicio: Optional[str] = None
+    fecha_fin: Optional[str] = None
     activa: bool = True
 
 class ConvocatoriaCreate(ConvocatoriaBase):
@@ -261,11 +266,14 @@ class ConvocatoriaListRead(ConvocatoriaBase):
 class ConvocatoriaUpdate(BaseModel):
     nombre: Optional[str] = None
     anio: Optional[int] = None
+    fecha_inicio: Optional[str] = None
+    fecha_fin: Optional[str] = None
     activa: Optional[bool] = None
 
 class EntregableUpdate(BaseModel):
     descripcion: Optional[str] = None
-    fecha_pactada: Optional[str] = None
+    fecha_inicio: Optional[str] = None
+    fecha_entrega: Optional[str] = None
     estado: Optional[str] = None
     producto_id: Optional[int] = None
 
@@ -286,3 +294,22 @@ class ConfiguracionResponse(ConfiguracionBase):
 class ConfiguracionUpdate(BaseModel):
     valor: str
 
+
+
+# ==========================================
+# SCHEMAS: REPORTES Y DASHBOARD
+# ==========================================
+class KPIsRead(BaseModel):
+    total_proyectos: int
+    total_productos: int
+    presupuesto_global: float
+    total_investigadores: int
+
+class AgrupacionRead(BaseModel):
+    nombre: str
+    cantidad: int
+
+class DashboardReportRead(BaseModel):
+    kpis: KPIsRead
+    proyectos_por_facultad: list[AgrupacionRead]
+    productos_por_tipologia: list[AgrupacionRead]

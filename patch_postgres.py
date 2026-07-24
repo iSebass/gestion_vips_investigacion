@@ -16,25 +16,29 @@ def apply_patch():
         ("grupo_investigacion_lider", "VARCHAR"),
         ("grupos_investigacion_articulados", "VARCHAR"),
         ("linea_investigacion", "VARCHAR"),
-        ("duracion_proyecto", "VARCHAR"),
+        ("fecha_inicio", "VARCHAR"),
+        ("fecha_fin", "VARCHAR"),
         ("tipo_investigacion", "VARCHAR"),
         ("presupuesto_total", "FLOAT")
     ]
     
-    with engine.begin() as conn:
-        print("Adding columns to proyectos_internos...")
-        for col_name, col_type in columns_to_add:
-            try:
-                conn.execute(sqlalchemy.text(f"ALTER TABLE proyectos_internos ADD COLUMN {col_name} {col_type};"))
-                print(f"Added column {col_name}")
-            except sqlalchemy.exc.ProgrammingError as e:
-                if "already exists" in str(e).lower():
-                    print(f"Column {col_name} already exists.")
-                else:
-                    print(f"Error adding {col_name}: {e}")
-
-        print("Creating table proyectos_investigadores...")
+    print("Adding columns to proyectos_internos...")
+    for col_name, col_type in columns_to_add:
         try:
+            with engine.begin() as conn:
+                conn.execute(sqlalchemy.text(f"ALTER TABLE proyectos_internos ADD COLUMN {col_name} {col_type};"))
+            print(f"Added column {col_name}")
+        except sqlalchemy.exc.ProgrammingError as e:
+            if "already exists" in str(e).lower():
+                print(f"Column {col_name} already exists.")
+            else:
+                print(f"Error adding {col_name}: {e}")
+        except Exception as e:
+            print(f"Error adding {col_name}: {e}")
+
+    print("Creating table proyectos_investigadores...")
+    try:
+        with engine.begin() as conn:
             conn.execute(sqlalchemy.text("""
                 CREATE TABLE IF NOT EXISTS proyectos_investigadores (
                     id SERIAL PRIMARY KEY,
@@ -49,9 +53,9 @@ def apply_patch():
                     horas_dedicacion_total FLOAT
                 );
             """))
-            print("Created table proyectos_investigadores")
-        except Exception as e:
-            print(f"Error creating table: {e}")
+        print("Created table proyectos_investigadores")
+    except Exception as e:
+        print(f"Error creating table: {e}")
 
     print("Patch applied successfully.")
 

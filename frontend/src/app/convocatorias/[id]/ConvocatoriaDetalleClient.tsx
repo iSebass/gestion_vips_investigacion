@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Plus, Calendar, Folder, Pencil, Trash2, X, Users } from 'lucide-react';
+import { Plus, Calendar, Folder, Pencil, Trash2, X, Users, Download } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { api, Facultad, Programa, GrupoInvestigacion, Investigador } from '@/lib/api';
 import Link from 'next/link';
@@ -16,7 +16,6 @@ const ENABLE_DELETE = true;
 const initialProyectoState = (convocatoriaId: number) => ({
   radicado: '', 
   nombre_proyecto: '', 
-  fecha_apertura: '',
   convocatoria_id: convocatoriaId,
   tipo: '',
   facultad_lider: '',
@@ -26,7 +25,8 @@ const initialProyectoState = (convocatoriaId: number) => ({
   grupo_investigacion_lider: '',
   grupos_investigacion_articulados: '',
   linea_investigacion: '',
-  duracion_proyecto: '',
+  fecha_inicio: '',
+  fecha_fin: '',
   tipo_investigacion: '',
   presupuesto_total: 0,
   investigadores: []
@@ -240,8 +240,12 @@ export function ConvocatoriaDetalleClient({ convocatoria }: { convocatoria: any 
             <Input placeholder="Ej: Investigación Aplicada" value={proyectoState.tipo_investigacion || ''} onChange={e => setProyectoState({...proyectoState, tipo_investigacion: e.target.value})} />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Duración del Proyecto</label>
-            <Input placeholder="Ej: 10 meses" value={proyectoState.duracion_proyecto || ''} onChange={e => setProyectoState({...proyectoState, duracion_proyecto: e.target.value})} />
+            <label className="text-sm font-medium">Fecha de Inicio</label>
+            <Input type="date" value={proyectoState.fecha_inicio || ''} onChange={e => setProyectoState({...proyectoState, fecha_inicio: e.target.value})} />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Fecha Fin</label>
+            <Input type="date" value={proyectoState.fecha_fin || ''} onChange={e => setProyectoState({...proyectoState, fecha_fin: e.target.value})} />
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">Presupuesto Total</label>
@@ -259,10 +263,7 @@ export function ConvocatoriaDetalleClient({ convocatoria }: { convocatoria: any 
               />
             </div>
           </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Fecha de Apertura</label>
-            <Input type="date" value={proyectoState.fecha_apertura || ''} onChange={e => setProyectoState({...proyectoState, fecha_apertura: e.target.value})} />
-          </div>
+
         </div>
       )}
 
@@ -447,6 +448,20 @@ export function ConvocatoriaDetalleClient({ convocatoria }: { convocatoria: any 
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
+          <Button 
+            onClick={() => {
+              const url = api.exportarProyectosUrl();
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'proyectos.xlsx';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            }} 
+            className="flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white gap-2"
+          >
+            <Download className="h-4 w-4" /> Exportar a Excel
+          </Button>
           <Button onClick={() => setIsCreating(true)} className="gap-2 bg-primary hover:bg-primary/90 whitespace-nowrap w-full sm:w-auto">
             <Plus className="h-4 w-4" /> Nuevo Proyecto
           </Button>

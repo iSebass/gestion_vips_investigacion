@@ -9,6 +9,7 @@ import { Plus, Search, Folder, Calendar, Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { Modal } from '@/components/ui/Modal';
+import { Download } from 'lucide-react';
 
 // Toggle para habilitar/deshabilitar la opción de eliminar
 const ENABLE_DELETE = true;
@@ -17,7 +18,7 @@ export function ConvocatoriasClient({ initialData }: { initialData: any[] }) {
   const [convocatorias, setConvocatorias] = useState(initialData);
   const [searchTerm, setSearchTerm] = useState('');
   const [isCreating, setIsCreating] = useState(false);
-  const [newConvocatoria, setNewConvocatoria] = useState({ nombre: '', anio: new Date().getFullYear(), activa: true });
+  const [newConvocatoria, setNewConvocatoria] = useState({ nombre: '', anio: new Date().getFullYear(), activa: true, fecha_inicio: '', fecha_fin: '' });
   const [editingConvocatoria, setEditingConvocatoria] = useState<any>(null);
   const router = useRouter();
 
@@ -33,7 +34,7 @@ export function ConvocatoriasClient({ initialData }: { initialData: any[] }) {
       const created = await api.createConvocatoria(newConvocatoria);
       setConvocatorias([...convocatorias, { ...created, proyectos: [] }]);
       setIsCreating(false);
-      setNewConvocatoria({ nombre: '', anio: new Date().getFullYear(), activa: true });
+      setNewConvocatoria({ nombre: '', anio: new Date().getFullYear(), activa: true, fecha_inicio: '', fecha_fin: '' });
       router.refresh();
     } catch (error) {
       console.error(error);
@@ -47,6 +48,8 @@ export function ConvocatoriasClient({ initialData }: { initialData: any[] }) {
       const data = {
         nombre: editingConvocatoria.nombre,
         anio: editingConvocatoria.anio,
+        fecha_inicio: editingConvocatoria.fecha_inicio || null,
+        fecha_fin: editingConvocatoria.fecha_fin || null,
         activa: editingConvocatoria.activa
       };
       await api.updateConvocatoria(editingConvocatoria.id, data);
@@ -87,9 +90,25 @@ export function ConvocatoriasClient({ initialData }: { initialData: any[] }) {
             className="pl-10 w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700"
           />
         </div>
-        <Button onClick={() => setIsCreating(!isCreating)} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white gap-2">
-          <Plus className="h-4 w-4" /> Nueva Convocatoria Interna
-        </Button>
+        <div className="flex gap-2 w-full sm:w-auto">
+          <Button 
+            onClick={() => {
+              const url = api.exportarConvocatoriasUrl();
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'convocatorias.xlsx';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            }} 
+            className="flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white gap-2"
+          >
+            <Download className="h-4 w-4" /> Exportar a Excel
+          </Button>
+          <Button onClick={() => setIsCreating(!isCreating)} className="flex-1 sm:flex-none bg-primary hover:bg-primary/90 text-white gap-2">
+            <Plus className="h-4 w-4" /> Nueva Convocatoria
+          </Button>
+        </div>
       </div>
 
       {isCreating && (
@@ -114,6 +133,22 @@ export function ConvocatoriasClient({ initialData }: { initialData: any[] }) {
                   placeholder="Ej: 2024" 
                   value={newConvocatoria.anio}
                   onChange={e => setNewConvocatoria({...newConvocatoria, anio: parseInt(e.target.value)})}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Fecha de Inicio</label>
+                <Input 
+                  type="date"
+                  value={newConvocatoria.fecha_inicio}
+                  onChange={e => setNewConvocatoria({...newConvocatoria, fecha_inicio: e.target.value})}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Fecha de Fin</label>
+                <Input 
+                  type="date"
+                  value={newConvocatoria.fecha_fin}
+                  onChange={e => setNewConvocatoria({...newConvocatoria, fecha_fin: e.target.value})}
                 />
               </div>
             </div>
@@ -210,6 +245,22 @@ export function ConvocatoriasClient({ initialData }: { initialData: any[] }) {
                 type="number"
                 value={editingConvocatoria?.anio || ''}
                 onChange={e => setEditingConvocatoria({...editingConvocatoria, anio: parseInt(e.target.value) || 0})}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Fecha de Inicio</label>
+              <Input 
+                type="date"
+                value={editingConvocatoria?.fecha_inicio || ''}
+                onChange={e => setEditingConvocatoria({...editingConvocatoria, fecha_inicio: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Fecha de Fin</label>
+              <Input 
+                type="date"
+                value={editingConvocatoria?.fecha_fin || ''}
+                onChange={e => setEditingConvocatoria({...editingConvocatoria, fecha_fin: e.target.value})}
               />
             </div>
           </div>

@@ -278,6 +278,8 @@ class ConvocatoriaBase(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     nombre: str = Field(description="Ej: Convocatoria Interna de Semilleros")
     anio: int = Field(description="Ej: 2023")
+    fecha_inicio: Optional[str] = Field(default=None)
+    fecha_fin: Optional[str] = Field(default=None)
     activa: bool = Field(default=True)
 
     proyectos: List["ProyectoInterno"] = Relationship(back_populates="convocatoria")
@@ -304,7 +306,6 @@ class ProyectoInterno(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     radicado: str = Field(unique=True, index=True)
     nombre_proyecto: str
-    fecha_apertura: Optional[str] = Field(default=None)
     
     # Nuevos campos
     tipo: Optional[str] = Field(default=None)
@@ -315,7 +316,8 @@ class ProyectoInterno(SQLModel, table=True):
     grupo_investigacion_lider: Optional[str] = Field(default=None)
     grupos_investigacion_articulados: Optional[str] = Field(default=None)
     linea_investigacion: Optional[str] = Field(default=None)
-    duracion_proyecto: Optional[str] = Field(default=None)
+    fecha_inicio: Optional[str] = Field(default=None)
+    fecha_fin: Optional[str] = Field(default=None)
     tipo_investigacion: Optional[str] = Field(default=None)
     presupuesto_total: Optional[float] = Field(default=None)
     
@@ -368,8 +370,11 @@ class Entregable(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     proyecto_id: int = Field(foreign_key="proyectos_internos.id")
     descripcion: str
-    fecha_pactada: Optional[str] = Field(default=None)
+    fecha_inicio: Optional[str] = Field(default=None)
+    fecha_entrega: Optional[str] = Field(default=None)
     estado: str = Field(default="Pendiente", description="Pendiente, Entregado, Vencido")
+    tipologia_esperada: Optional[str] = Field(default=None, description="Tipología de producto esperada (Ej: GNC)")
+    subtipologia_esperada: Optional[str] = Field(default=None, description="Subtipología de producto esperada (Ej: Artículo)")
     
     producto_id: Optional[int] = Field(default=None, foreign_key="productos.id")
     

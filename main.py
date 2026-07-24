@@ -8,6 +8,11 @@ from sqlmodel import select, func
 # Importaciones de nuestra base de datos y modelos
 from database import SessionDep
 from models import Investigador, GrupoInvestigacion, ProductoBase, Tipologia, Subtipologia, InvestigadorGrupo, GrupoProducto, AutorProducto, ProyectoInterno, Entregable, ConvocatoriaBase, ProyectoInvestigador, Facultad, Programa, ConfiguracionSistema
+import pandas as pd
+import io
+from fastapi.responses import StreamingResponse
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
 from schemas import (
     InvestigadorCreate, InvestigadorRead,
     GrupoInvestigacionCreate, GrupoInvestigacionRead,
@@ -1172,6 +1177,8 @@ def obtener_convocatorias(session: SessionDep):
             id=c.id,
             nombre=c.nombre,
             anio=c.anio,
+            fecha_inicio=c.fecha_inicio,
+            fecha_fin=c.fecha_fin,
             activa=c.activa,
             proyectos=[ProyectoInternoBasicRead(id=p.id, radicado=p.radicado, convocatoria_id=p.convocatoria_id) for p in c.proyectos]
         ))
@@ -1182,6 +1189,8 @@ def crear_convocatoria(convocatoria: ConvocatoriaCreate, session: SessionDep):
     db_conv = ConvocatoriaBase(
         nombre=convocatoria.nombre,
         anio=convocatoria.anio,
+        fecha_inicio=convocatoria.fecha_inicio,
+        fecha_fin=convocatoria.fecha_fin,
         activa=convocatoria.activa
     )
     session.add(db_conv)
@@ -1212,18 +1221,20 @@ def actualizar_convocatoria(convocatoria_id: int, convocatoria: ConvocatoriaUpda
         id=db_conv_full.id,
         nombre=db_conv_full.nombre,
         anio=db_conv_full.anio,
+        fecha_inicio=db_conv_full.fecha_inicio,
+        fecha_fin=db_conv_full.fecha_fin,
         activa=db_conv_full.activa,
         proyectos=[ProyectoInternoRead(
             id=p.id,
             radicado=p.radicado,
             nombre_proyecto=p.nombre_proyecto,
-            fecha_apertura=p.fecha_apertura,
             convocatoria_id=p.convocatoria_id,
             entregables=[EntregableRead(
                 id=e.id,
                 proyecto_id=e.proyecto_id,
                 descripcion=e.descripcion,
-                fecha_pactada=e.fecha_pactada,
+                fecha_inicio=e.fecha_inicio,
+                fecha_entrega=e.fecha_entrega,
                 estado=e.estado,
                 producto_id=e.producto_id
             ) for e in p.entregables]
@@ -1251,18 +1262,20 @@ def obtener_convocatoria_por_id(convocatoria_id: int, session: SessionDep):
         id=db_conv.id,
         nombre=db_conv.nombre,
         anio=db_conv.anio,
+        fecha_inicio=db_conv.fecha_inicio,
+        fecha_fin=db_conv.fecha_fin,
         activa=db_conv.activa,
         proyectos=[ProyectoInternoRead(
             id=p.id,
             radicado=p.radicado,
             nombre_proyecto=p.nombre_proyecto,
-            fecha_apertura=p.fecha_apertura,
             convocatoria_id=p.convocatoria_id,
             entregables=[EntregableRead(
                 id=e.id,
                 proyecto_id=e.proyecto_id,
                 descripcion=e.descripcion,
-                fecha_pactada=e.fecha_pactada,
+                fecha_inicio=e.fecha_inicio,
+                fecha_entrega=e.fecha_entrega,
                 estado=e.estado,
                 producto_id=e.producto_id
             ) for e in p.entregables]
@@ -1280,7 +1293,6 @@ def obtener_proyectos(session: SessionDep):
             id=p.id,
             radicado=p.radicado,
             nombre_proyecto=p.nombre_proyecto,
-            fecha_apertura=p.fecha_apertura,
             convocatoria_id=p.convocatoria_id,
             tipo=p.tipo,
             facultad_lider=p.facultad_lider,
@@ -1290,14 +1302,16 @@ def obtener_proyectos(session: SessionDep):
             grupo_investigacion_lider=p.grupo_investigacion_lider,
             grupos_investigacion_articulados=p.grupos_investigacion_articulados,
             linea_investigacion=p.linea_investigacion,
-            duracion_proyecto=p.duracion_proyecto,
+            fecha_inicio=p.fecha_inicio,
+            fecha_fin=p.fecha_fin,
             tipo_investigacion=p.tipo_investigacion,
             presupuesto_total=p.presupuesto_total,
             entregables=[EntregableRead(
                 id=e.id,
                 proyecto_id=e.proyecto_id,
                 descripcion=e.descripcion,
-                fecha_pactada=e.fecha_pactada,
+                fecha_inicio=e.fecha_inicio,
+                fecha_entrega=e.fecha_entrega,
                 estado=e.estado,
                 producto_id=e.producto_id
             ) for e in p.entregables],
@@ -1321,7 +1335,6 @@ def crear_proyecto(proyecto: ProyectoInternoCreate, session: SessionDep):
     db_proyecto = ProyectoInterno(
         radicado=proyecto.radicado,
         nombre_proyecto=proyecto.nombre_proyecto,
-        fecha_apertura=proyecto.fecha_apertura,
         convocatoria_id=proyecto.convocatoria_id,
         tipo=proyecto.tipo,
         facultad_lider=proyecto.facultad_lider,
@@ -1331,7 +1344,8 @@ def crear_proyecto(proyecto: ProyectoInternoCreate, session: SessionDep):
         grupo_investigacion_lider=proyecto.grupo_investigacion_lider,
         grupos_investigacion_articulados=proyecto.grupos_investigacion_articulados,
         linea_investigacion=proyecto.linea_investigacion,
-        duracion_proyecto=proyecto.duracion_proyecto,
+        fecha_inicio=proyecto.fecha_inicio,
+        fecha_fin=proyecto.fecha_fin,
         tipo_investigacion=proyecto.tipo_investigacion,
         presupuesto_total=proyecto.presupuesto_total
     )
@@ -1376,7 +1390,6 @@ def obtener_proyecto_por_id(proyecto_id: int, session: SessionDep):
         id=db_proyecto.id,
         radicado=db_proyecto.radicado,
         nombre_proyecto=db_proyecto.nombre_proyecto,
-        fecha_apertura=db_proyecto.fecha_apertura,
         convocatoria_id=db_proyecto.convocatoria_id,
         tipo=db_proyecto.tipo,
         facultad_lider=db_proyecto.facultad_lider,
@@ -1386,7 +1399,8 @@ def obtener_proyecto_por_id(proyecto_id: int, session: SessionDep):
         grupo_investigacion_lider=db_proyecto.grupo_investigacion_lider,
         grupos_investigacion_articulados=db_proyecto.grupos_investigacion_articulados,
         linea_investigacion=db_proyecto.linea_investigacion,
-        duracion_proyecto=db_proyecto.duracion_proyecto,
+        fecha_inicio=db_proyecto.fecha_inicio,
+        fecha_fin=db_proyecto.fecha_fin,
         tipo_investigacion=db_proyecto.tipo_investigacion,
         presupuesto_total=db_proyecto.presupuesto_total,
         presupuesto_ejecutado=presupuesto_ejecutado_total,
@@ -1394,7 +1408,8 @@ def obtener_proyecto_por_id(proyecto_id: int, session: SessionDep):
             id=e.id,
             proyecto_id=e.proyecto_id,
             descripcion=e.descripcion,
-            fecha_pactada=e.fecha_pactada,
+            fecha_inicio=e.fecha_inicio,
+                fecha_entrega=e.fecha_entrega,
             estado=e.estado,
             producto_id=e.producto_id
         ) for e in db_proyecto.entregables],
@@ -1461,7 +1476,6 @@ def actualizar_proyecto(proyecto_id: int, proyecto: ProyectoInternoUpdate, sessi
         id=db_proyecto_full.id,
         radicado=db_proyecto_full.radicado,
         nombre_proyecto=db_proyecto_full.nombre_proyecto,
-        fecha_apertura=db_proyecto_full.fecha_apertura,
         convocatoria_id=db_proyecto_full.convocatoria_id,
         tipo=db_proyecto_full.tipo,
         facultad_lider=db_proyecto_full.facultad_lider,
@@ -1471,7 +1485,8 @@ def actualizar_proyecto(proyecto_id: int, proyecto: ProyectoInternoUpdate, sessi
         grupo_investigacion_lider=db_proyecto_full.grupo_investigacion_lider,
         grupos_investigacion_articulados=db_proyecto_full.grupos_investigacion_articulados,
         linea_investigacion=db_proyecto_full.linea_investigacion,
-        duracion_proyecto=db_proyecto_full.duracion_proyecto,
+        fecha_inicio=db_proyecto_full.fecha_inicio,
+        fecha_fin=db_proyecto_full.fecha_fin,
         tipo_investigacion=db_proyecto_full.tipo_investigacion,
         presupuesto_total=db_proyecto_full.presupuesto_total,
         presupuesto_ejecutado=presupuesto_ejecutado_total,
@@ -1479,7 +1494,8 @@ def actualizar_proyecto(proyecto_id: int, proyecto: ProyectoInternoUpdate, sessi
             id=e.id,
             proyecto_id=e.proyecto_id,
             descripcion=e.descripcion,
-            fecha_pactada=e.fecha_pactada,
+            fecha_inicio=e.fecha_inicio,
+                fecha_entrega=e.fecha_entrega,
             estado=e.estado,
             producto_id=e.producto_id
         ) for e in db_proyecto_full.entregables],
@@ -1511,7 +1527,8 @@ def crear_entregable(entregable: EntregableCreate, session: SessionDep):
     db_entregable = Entregable(
         proyecto_id=entregable.proyecto_id,
         descripcion=entregable.descripcion,
-        fecha_pactada=entregable.fecha_pactada,
+        fecha_inicio=entregable.fecha_inicio,
+        fecha_entrega=entregable.fecha_entrega,
         estado=entregable.estado,
         producto_id=entregable.producto_id
     )
@@ -1551,7 +1568,8 @@ def obtener_entregables(session: SessionDep):
         id=e.id,
         proyecto_id=e.proyecto_id,
         descripcion=e.descripcion,
-        fecha_pactada=e.fecha_pactada,
+        fecha_inicio=e.fecha_inicio,
+                fecha_entrega=e.fecha_entrega,
         estado=e.estado,
         producto_id=e.producto_id
     ) for e in db_entregables]
@@ -1646,3 +1664,434 @@ def eliminar_programa(programa_id: int, session: SessionDep):
     session.delete(db_prog)
     session.commit()
     return {'ok': True}
+
+# ==========================================
+# EXPORTACIÓN A EXCEL
+# ==========================================
+
+@app.get("/api/exportar/productos", tags=["Exportar"])
+def exportar_productos(
+    session: SessionDep,
+    tipologias: Optional[str] = None,
+    convocatoria_id: Optional[int] = None
+):
+    query = select(
+        ProductoBase.id,
+        ProductoBase.titulo,
+        ProductoBase.fecha_publicacion,
+        ProductoBase.estado,
+        ProductoBase.pais,
+        ProductoBase.ambito,
+        ProductoBase.presupuesto_ejecutado,
+        Tipologia.nombre.label("tipologia"),
+        Subtipologia.nombre.label("subtipologia"),
+        ProyectoInterno.nombre.label("proyecto_nombre"),
+        ProyectoInterno.radicado.label("proyecto_radicado"),
+        ConvocatoriaBase.nombre.label("convocatoria")
+    ).outerjoin(Subtipologia).outerjoin(Tipologia, Subtipologia.tipologia_id == Tipologia.id) \
+     .outerjoin(Entregable, ProductoBase.id == Entregable.producto_id) \
+     .outerjoin(ProyectoInterno, Entregable.proyecto_id == ProyectoInterno.id) \
+     .outerjoin(ConvocatoriaBase, ProyectoInterno.convocatoria_id == ConvocatoriaBase.id)
+
+    if tipologias:
+        lista_tipologias = tipologias.split(",")
+        query = query.where(Tipologia.id.in_(lista_tipologias))
+        
+    if convocatoria_id:
+        query = query.where(ProyectoInterno.convocatoria_id == convocatoria_id)
+
+    resultados = session.exec(query).all()
+
+    data = []
+    for r in resultados:
+        data.append({
+            "Título": r.titulo,
+            "Fecha/Año Publicación": r.fecha_publicacion,
+            "Estado": r.estado,
+            "País": r.pais,
+            "Ámbito": r.ambito,
+            "Presupuesto Ejecutado": r.presupuesto_ejecutado,
+            "Tipología": r.tipologia,
+            "Subtipología": r.subtipologia,
+            "Nombre Proyecto": r.proyecto_nombre if r.proyecto_nombre else "Sin Proyecto",
+            "Radicado Proyecto": r.proyecto_radicado if r.proyecto_radicado else "N/A",
+            "Convocatoria": r.convocatoria if r.convocatoria else "N/A"
+        })
+
+    df = pd.DataFrame(data)
+    if df.empty:
+        df = pd.DataFrame(columns=["Título", "Fecha/Año Publicación", "Estado", "País", "Ámbito", "Presupuesto Ejecutado", "Tipología", "Subtipología", "Nombre Proyecto", "Radicado Proyecto", "Convocatoria"])
+
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name="Productos", startrow=3)
+        worksheet = writer.sheets["Productos"]
+        
+        # Estilo del Título Principal
+        last_col_letter = chr(64 + len(df.columns)) if len(df.columns) <= 26 else 'K' # Aproximación para K columnas (11)
+        worksheet.merge_cells(f'A1:{last_col_letter}1')
+        worksheet['A1'] = 'REPORTE DE PRODUCCIÓN CIENTÍFICA - VIPS'
+        worksheet['A1'].font = Font(size=16, bold=True, color="FFFFFF")
+        worksheet['A1'].fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid") # Slate 900
+        worksheet['A1'].alignment = Alignment(horizontal="center", vertical="center")
+        
+        # Fecha de generación
+        worksheet.merge_cells(f'A2:{last_col_letter}2')
+        worksheet['A2'] = f'Generado el: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}'
+        worksheet['A2'].font = Font(size=11, italic=True)
+        
+        # Estilos de cabecera
+        for col_num, value in enumerate(df.columns.values):
+            cell = worksheet.cell(row=4, column=col_num + 1)
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill(start_color="3B82F6", end_color="3B82F6", fill_type="solid") # Blue 500
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            
+        # Ajustar anchos
+        for col_idx, col in enumerate(worksheet.columns, 1):
+            max_length = 0
+            column = get_column_letter(col_idx)
+            for cell in col:
+                if hasattr(cell, 'row') and cell.row > 2: # Skip title rows for width calculation
+                    try:
+                        if cell.value and len(str(cell.value)) > max_length:
+                            max_length = len(str(cell.value))
+                    except:
+                        pass
+            adjusted_width = (max_length + 2)
+            worksheet.column_dimensions[column].width = min(adjusted_width, 60)
+    
+    output.seek(0)
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=productos.xlsx"}
+    )
+
+@app.get("/api/exportar/convocatorias", tags=["Exportar"])
+def exportar_convocatorias(
+    session: SessionDep
+):
+    convocatorias = session.exec(select(ConvocatoriaBase)).all()
+    
+    data = []
+    for conv in convocatorias:
+        proyectos = session.exec(select(ProyectoInterno).where(ProyectoInterno.convocatoria_id == conv.id)).all()
+        for proy in proyectos:
+            entregables = session.exec(select(Entregable).where(Entregable.proyecto_id == proy.id)).all()
+            for ent in entregables:
+                producto = session.get(ProductoBase, ent.producto_id) if ent.producto_id else None
+                
+                data.append({
+                    "Nombre Convocatoria": conv.nombre,
+                    "Año": conv.anio,
+                    "Estado Convocatoria": "Activa" if conv.activa else "Inactiva",
+                    "Nombre Proyecto": proy.nombre_proyecto,
+                    "Radicado": proy.radicado,
+                    "Presupuesto Proyecto": proy.presupuesto_total,
+                    "Entregable Descripción": ent.descripcion,
+                    "Estado Entregable": ent.estado,
+                    "Producto Vinculado": producto.titulo if producto else "No vinculado aún",
+                    "Presupuesto Prod. Ejecutado": producto.presupuesto_ejecutado if producto else 0.0,
+                })
+        
+        # If no projects, still show the convocatoria
+        if not proyectos:
+            data.append({
+                "Nombre Convocatoria": conv.nombre,
+                "Año": conv.anio,
+                "Estado Convocatoria": "Activa" if conv.activa else "Inactiva",
+                "Nombre Proyecto": "Sin Proyectos",
+                "Radicado": "",
+                "Presupuesto Proyecto": 0.0,
+                "Entregable Descripción": "",
+                "Estado Entregable": "",
+                "Producto Vinculado": "",
+                "Presupuesto Prod. Ejecutado": 0.0,
+            })
+
+    df = pd.DataFrame(data)
+    if df.empty:
+        df = pd.DataFrame(columns=["Nombre Convocatoria", "Año", "Estado Convocatoria", "Nombre Proyecto", "Radicado", "Presupuesto Proyecto", "Entregable Descripción", "Estado Entregable", "Producto Vinculado", "Presupuesto Prod. Ejecutado"])
+
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name="Convocatorias", startrow=3)
+        worksheet = writer.sheets["Convocatorias"]
+        
+        # Estilo del Título Principal
+        last_col_letter = chr(64 + len(df.columns)) if len(df.columns) <= 26 else 'J' # J para 10 columnas
+        worksheet.merge_cells(f'A1:{last_col_letter}1')
+        worksheet['A1'] = 'REPORTE DE GESTIÓN Y CONVOCATORIAS - VIPS'
+        worksheet['A1'].font = Font(size=16, bold=True, color="FFFFFF")
+        worksheet['A1'].fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
+        worksheet['A1'].alignment = Alignment(horizontal="center", vertical="center")
+        
+        # Fecha de generación
+        worksheet.merge_cells(f'A2:{last_col_letter}2')
+        worksheet['A2'] = f'Generado el: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}'
+        worksheet['A2'].font = Font(size=11, italic=True)
+        
+        # Estilos de cabecera
+        for col_num, value in enumerate(df.columns.values):
+            cell = worksheet.cell(row=4, column=col_num + 1)
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill(start_color="10B981", end_color="10B981", fill_type="solid") # Emerald 500 para convocatorias
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            
+        # Ajustar anchos
+        for col_idx, col in enumerate(worksheet.columns, 1):
+            max_length = 0
+            column = get_column_letter(col_idx)
+            for cell in col:
+                if hasattr(cell, 'row') and cell.row > 2:
+                    try:
+                        if cell.value and len(str(cell.value)) > max_length:
+                            max_length = len(str(cell.value))
+                    except:
+                        pass
+            adjusted_width = (max_length + 2)
+            worksheet.column_dimensions[column].width = min(adjusted_width, 60)
+    
+    output.seek(0)
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=convocatorias.xlsx"}
+    )
+
+@app.get("/api/exportar/proyectos", tags=["Exportar"])
+def exportar_proyectos(
+    session: SessionDep
+):
+    proyectos = session.exec(select(ProyectoInterno)).all()
+    
+    data = []
+    for proy in proyectos:
+        conv = session.get(ConvocatoriaBase, proy.convocatoria_id) if proy.convocatoria_id else None
+        
+        data.append({
+            "Nombre Proyecto": proy.nombre_proyecto,
+            "Radicado": proy.radicado,
+            "Presupuesto Total": proy.presupuesto_total,
+            "Aporte UCEVA": proy.aporte_uceva,
+            "Aporte Contrapartida": proy.aporte_contrapartida,
+            "Soporte Aprobación": proy.soporte_aprobacion or "",
+            "Convocatoria": conv.nombre if conv else "Sin Convocatoria",
+            "Año Convocatoria": conv.anio if conv else ""
+        })
+        
+    df = pd.DataFrame(data)
+    if df.empty:
+        df = pd.DataFrame(columns=["Nombre Proyecto", "Radicado", "Presupuesto Total", "Aporte UCEVA", "Aporte Contrapartida", "Soporte Aprobación", "Convocatoria", "Año Convocatoria"])
+
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name="Proyectos", startrow=3)
+        worksheet = writer.sheets["Proyectos"]
+        
+        # Estilo del Título Principal
+        last_col_letter = chr(64 + len(df.columns)) if len(df.columns) <= 26 else 'H'
+        worksheet.merge_cells(f'A1:{last_col_letter}2')
+        title_cell = worksheet['A1']
+        title_cell.value = "Listado de Proyectos de Investigación VIPS"
+        title_cell.font = Font(size=18, bold=True, color="1E293B") # Slate 800
+        title_cell.alignment = Alignment(horizontal="center", vertical="center")
+        
+        # Estilo de Cabeceras
+        for col_num in range(len(df.columns)):
+            cell = worksheet.cell(row=4, column=col_num + 1)
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill(start_color="3B82F6", end_color="3B82F6", fill_type="solid") # Blue 500
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            
+        # Ajustar anchos
+        for col_idx, col in enumerate(worksheet.columns, 1):
+            max_length = 0
+            column = get_column_letter(col_idx)
+            for cell in col:
+                if hasattr(cell, 'row') and cell.row > 2:
+                    try:
+                        if cell.value and len(str(cell.value)) > max_length:
+                            max_length = len(str(cell.value))
+                    except:
+                        pass
+            adjusted_width = (max_length + 2)
+            worksheet.column_dimensions[column].width = min(adjusted_width, 60)
+    
+    output.seek(0)
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=proyectos.xlsx"}
+    )
+
+@app.get("/api/exportar/proyectos/{id}", tags=["Exportar"])
+def exportar_proyecto_consolidado(
+    id: int,
+    session: SessionDep
+):
+    proy = session.get(ProyectoInterno, id)
+    if not proy:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+        
+    conv = session.get(ConvocatoriaBase, proy.convocatoria_id) if proy.convocatoria_id else None
+    
+    # 1. Info básica del proyecto
+    data_proy = [{
+        "Atributo": "Nombre Proyecto",
+        "Valor": proy.nombre_proyecto
+    }, {
+        "Atributo": "Radicado",
+        "Valor": proy.radicado
+    }, {
+        "Atributo": "Convocatoria",
+        "Valor": conv.nombre if conv else "Sin Convocatoria"
+    }, {
+        "Atributo": "Presupuesto Total",
+        "Valor": proy.presupuesto_total
+    }, {
+        "Atributo": "Aporte UCEVA",
+        "Valor": proy.aporte_uceva
+    }, {
+        "Atributo": "Aporte Contrapartida",
+        "Valor": proy.aporte_contrapartida
+    }]
+    
+    # 2. Investigadores
+    investigadores = session.exec(select(ProyectoInvestigador).where(ProyectoInvestigador.proyecto_id == id)).all()
+    data_inv = []
+    for inv in investigadores:
+        data_inv.append({
+            "Nombre Investigador": inv.investigador_nombre,
+            "Cédula": inv.investigador_cc,
+            "Correo": inv.investigador_correo,
+            "Rol": inv.rol,
+            "Vinculación": inv.vinculacion
+        })
+        
+    # 3. Entregables
+    entregables = session.exec(select(Entregable).where(Entregable.proyecto_id == id)).all()
+    data_ent = []
+    for ent in entregables:
+        producto = session.get(ProductoBase, ent.producto_id) if ent.producto_id else None
+        data_ent.append({
+            "Descripción": ent.descripcion,
+            "Tipología Esperada": ent.tipologia_esperada or "",
+            "Subtipología Esperada": ent.subtipologia_esperada or "",
+            "Fecha de Inicio": ent.fecha_inicio or "",
+            "Fecha de Entrega": ent.fecha_entrega or "",
+            "Estado": ent.estado,
+            "Producto Vinculado": producto.titulo if producto else "No vinculado"
+        })
+        
+    df_proy = pd.DataFrame(data_proy)
+    df_inv = pd.DataFrame(data_inv)
+    df_ent = pd.DataFrame(data_ent)
+    
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df_proy.to_excel(writer, index=False, sheet_name="Información General", startrow=3)
+        worksheet = writer.sheets["Información General"]
+        worksheet.merge_cells('A1:B2')
+        title_cell = worksheet['A1']
+        title_cell.value = "Consolidado de Proyecto VIPS"
+        title_cell.font = Font(size=18, bold=True, color="1E293B")
+        title_cell.alignment = Alignment(horizontal="center", vertical="center")
+        
+        for col_num in range(len(df_proy.columns)):
+            cell = worksheet.cell(row=4, column=col_num + 1)
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill(start_color="3B82F6", end_color="3B82F6", fill_type="solid")
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            worksheet.column_dimensions[get_column_letter(col_num+1)].width = 40
+            
+        if not df_inv.empty:
+            df_inv.to_excel(writer, index=False, sheet_name="Investigadores", startrow=1)
+            worksheet = writer.sheets["Investigadores"]
+            for col_num in range(len(df_inv.columns)):
+                cell = worksheet.cell(row=2, column=col_num + 1)
+                cell.font = Font(bold=True, color="FFFFFF")
+                cell.fill = PatternFill(start_color="10B981", end_color="10B981", fill_type="solid") # Emerald
+                worksheet.column_dimensions[get_column_letter(col_num+1)].width = 30
+                
+        if not df_ent.empty:
+            df_ent.to_excel(writer, index=False, sheet_name="Entregables", startrow=1)
+            worksheet = writer.sheets["Entregables"]
+            for col_num in range(len(df_ent.columns)):
+                cell = worksheet.cell(row=2, column=col_num + 1)
+                cell.font = Font(bold=True, color="FFFFFF")
+                cell.fill = PatternFill(start_color="F59E0B", end_color="F59E0B", fill_type="solid") # Amber
+                worksheet.column_dimensions[get_column_letter(col_num+1)].width = 30
+
+    output.seek(0)
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename=consolidado_proyecto_{id}.xlsx"}
+    )
+
+
+# ==========================================
+# ENDPOINTS: REPORTES
+# ==========================================
+from sqlalchemy import func
+from schemas import DashboardReportRead, KPIsRead, AgrupacionRead
+from models import ProyectoInterno, ProductoBase, ProyectoInvestigador, Investigador
+
+@app.get("/api/reportes/dashboard", response_model=DashboardReportRead, tags=["Reportes"])
+def obtener_dashboard(session: SessionDep):
+    # 1. KPIs
+    total_proyectos = session.exec(select(func.count(ProyectoInterno.id))).first() or 0
+    total_productos = session.exec(select(func.count(ProductoBase.id))).first() or 0
+    
+    presupuesto_result = session.exec(select(func.sum(ProyectoInterno.presupuesto_total))).first()
+    presupuesto_global = float(presupuesto_result) if presupuesto_result else 0.0
+    
+    # Contar investigadores únicos vinculados a proyectos
+    total_investigadores = session.exec(select(func.count(func.distinct(ProyectoInvestigador.investigador_cc)))).first() or 0
+    
+    kpis = KPIsRead(
+        total_proyectos=total_proyectos,
+        total_productos=total_productos,
+        presupuesto_global=presupuesto_global,
+        total_investigadores=total_investigadores
+    )
+    
+    # 2. Proyectos por Facultad
+    query_facultad = select(
+        ProyectoInterno.facultad_lider, 
+        func.count(ProyectoInterno.id)
+    ).group_by(ProyectoInterno.facultad_lider)
+    
+    res_facultad = session.exec(query_facultad).all()
+    proyectos_por_facultad = []
+    for fac, cant in res_facultad:
+        proyectos_por_facultad.append(AgrupacionRead(
+            nombre=fac if fac else "No definida", 
+            cantidad=cant
+        ))
+        
+    # 3. Productos por Tipología
+    query_tipologia = select(
+        Tipologia.nombre,
+        func.count(ProductoBase.id)
+    ).join(
+        Subtipologia, ProductoBase.subtipologia_id == Subtipologia.id, isouter=True
+    ).join(
+        Tipologia, Subtipologia.tipologia_id == Tipologia.id, isouter=True
+    ).group_by(Tipologia.nombre)
+    
+    res_tipologia = session.exec(query_tipologia).all()
+    productos_por_tipologia = []
+    for tipo, cant in res_tipologia:
+        productos_por_tipologia.append(AgrupacionRead(
+            nombre=tipo if tipo else "No definida",
+            cantidad=cant
+        ))
+        
+    return DashboardReportRead(
+        kpis=kpis,
+        proyectos_por_facultad=proyectos_por_facultad,
+        productos_por_tipologia=productos_por_tipologia
+    )
