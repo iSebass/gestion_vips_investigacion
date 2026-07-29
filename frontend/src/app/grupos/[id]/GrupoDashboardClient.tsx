@@ -38,7 +38,7 @@ interface DashboardData {
   produccion_por_ano: ProduccionAno[]
 }
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
+const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
 
 export function GrupoDashboardClient({ 
   data, 
@@ -138,7 +138,7 @@ export function GrupoDashboardClient({
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-bold text-[var(--color-foreground)]">{grupo.nombre_grupo}</h1>
               {grupo.categoria_grupo && (
-                <span className="px-3 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 font-bold rounded-full text-sm">
+                <span className="px-3 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-bold rounded-full text-sm">
                   Cat. {grupo.categoria_grupo}
                 </span>
               )}
@@ -158,7 +158,7 @@ export function GrupoDashboardClient({
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex items-center gap-6">
-          <div className="p-4 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-xl">
+          <div className="p-4 bg-primary/10 text-primary dark:bg-primary/20 rounded-xl">
             <Users className="w-8 h-8" />
           </div>
           <div>
@@ -187,7 +187,7 @@ export function GrupoDashboardClient({
             placeholder="Desde año" 
             value={startYear} 
             onChange={e => setStartYear(e.target.value)} 
-            className="w-32 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none"
+            className="w-32 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
           />
           <span className="text-slate-400">-</span>
           <input 
@@ -195,12 +195,12 @@ export function GrupoDashboardClient({
             placeholder="Hasta año" 
             value={endYear} 
             onChange={e => setEndYear(e.target.value)} 
-            className="w-32 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none"
+            className="w-32 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
           />
         </div>
         <button 
           onClick={handleApplyFilter}
-          className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium text-sm transition-colors shadow-sm ml-auto sm:ml-0"
+          className="px-5 py-2 btn-primary rounded-xl font-medium text-sm transition-colors shadow-sm ml-auto sm:ml-0"
         >
           Aplicar Filtro
         </button>
@@ -247,7 +247,7 @@ export function GrupoDashboardClient({
         {/* Tipologías Globales */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col">
           <div className="flex items-center gap-2 mb-4">
-            <PieChartIcon className="w-5 h-5 text-indigo-500" />
+            <PieChartIcon className="w-5 h-5 text-primary" />
             <h3 className="text-lg font-bold text-[var(--color-foreground)]">Producción por Tipología</h3>
           </div>
           <div className="h-[300px] w-full flex items-center justify-center">
@@ -286,7 +286,7 @@ export function GrupoDashboardClient({
         {/* Fortalezas del Grupo (Radar) */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col">
           <div className="flex items-center gap-2 mb-4">
-            <svg className="w-5 h-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
             </svg>
             <h3 className="text-lg font-bold text-[var(--color-foreground)]">Fortalezas del Grupo</h3>
@@ -298,7 +298,7 @@ export function GrupoDashboardClient({
                    <PolarGrid stroke="#e2e8f0" />
                    <PolarAngleAxis dataKey="tipologia" tick={{ fill: '#64748b', fontSize: 12 }} />
                    <PolarRadiusAxis angle={30} domain={[0, 'auto']} tick={false} axisLine={false} />
-                   <Radar name="Productos" dataKey="cantidad" stroke="#8b5cf6" fill="#a78bfa" fillOpacity={0.6} />
+                   <Radar name="Productos" dataKey="cantidad" stroke="#10b981" fill="#34d399" fillOpacity={0.6} />
                    <Tooltip 
                      contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                    />
@@ -350,7 +350,7 @@ export function GrupoDashboardClient({
                if (count === 0) return null;
                return (
                  <div key={cat} className="flex-1 min-w-[120px] bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-xl p-3 flex flex-col justify-center items-center text-center">
-                   <p className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mb-1">{count}</p>
+                   <p className="text-2xl font-black text-primary mb-1">{count}</p>
                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                      {cat === "No categorizado" ? cat : `Cat. ${cat}`}
                    </p>
@@ -368,7 +368,7 @@ export function GrupoDashboardClient({
               <input 
                 type="text"
                 placeholder="Buscar en el grupo..."
-                className="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-800/80 border-none rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-shadow"
+                className="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-800/80 border-none rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none transition-shadow"
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
               />
@@ -399,7 +399,7 @@ export function GrupoDashboardClient({
               <select 
                 value={categoriaFilter}
                 onChange={(e) => setCategoriaFilter(e.target.value)}
-                className="w-full appearance-none bg-slate-100 dark:bg-slate-800/80 border-none rounded-xl py-2 pl-4 pr-10 text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer text-slate-700 dark:text-slate-200 transition-colors"
+                className="w-full appearance-none bg-slate-100 dark:bg-slate-800/80 border-none rounded-xl py-2 pl-4 pr-10 text-sm font-medium focus:ring-2 focus:ring-primary outline-none cursor-pointer text-slate-700 dark:text-slate-200 transition-colors"
               >
                 <option value="todas">Todas las categorías</option>
                 {allCategorias.map(cat => (
@@ -439,7 +439,7 @@ export function GrupoDashboardClient({
                   )}
                 </div>
                 <div>
-                  <h4 className="font-semibold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <h4 className="font-semibold text-slate-800 dark:text-slate-200 group-hover:text-primary transition-colors">
                     {inv.nombres} {inv.apellidos}
                   </h4>
                   <p className="text-xs text-slate-500 mt-1">{inv.institucion || 'Sin institución asociada'}</p>

@@ -218,7 +218,7 @@ export function GruposClient({ initialData }: GruposClientProps) {
           </div>
           <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-100 dark:border-slate-700/50">
             <div className="text-center">
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{porcentajeCategorizados}%</p>
+              <p className="text-2xl font-bold text-primary">{porcentajeCategorizados}%</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Categorizados</p>
             </div>
             <div className="w-px h-10 bg-slate-200 dark:bg-slate-700"></div>
@@ -236,12 +236,12 @@ export function GruposClient({ initialData }: GruposClientProps) {
             return (
               <div key={cat} className="flex-1 min-w-[140px] bg-slate-50 dark:bg-slate-800/30 p-4 rounded-lg border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center relative overflow-hidden group">
                 <div 
-                  className="absolute bottom-0 left-0 w-full bg-blue-100 dark:bg-blue-900/30 transition-all duration-1000 ease-out" 
+                  className="absolute bottom-0 left-0 w-full bg-primary/10 dark:bg-primary/20 transition-all duration-1000 ease-out" 
                   style={{ height: `${percentage}%` }}
                 ></div>
                 <p className="text-3xl font-black text-[var(--color-foreground)] relative z-10 mb-1">{count}</p>
                 <div className="flex items-center gap-1.5 relative z-10">
-                  <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span className="w-2 h-2 rounded-full bg-primary"></span>
                   <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Cat. {cat}</p>
                 </div>
               </div>
@@ -290,7 +290,7 @@ export function GruposClient({ initialData }: GruposClientProps) {
           { header: 'Código', accessor: 'codigo_minciencias' },
           { header: 'Nombre del Grupo', accessor: 'nombre_grupo' },
           { header: 'Categoría', accessor: (row) => (
-            <span className={`px-2 py-1 rounded text-xs font-semibold ${row.categoria_grupo ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-slate-400'}`}>
+            <span className={`px-2 py-1 rounded text-xs font-semibold ${row.categoria_grupo ? 'bg-primary/10 text-primary' : 'text-slate-400'}`}>
               {row.categoria_grupo || 'N/A'}
             </span>
           )},
@@ -317,7 +317,7 @@ export function GruposClient({ initialData }: GruposClientProps) {
           ) : '-' },
           { header: 'URL Minciencias', accessor: (row) => (
             row.url_grupo ? (
-              <a href={row.url_grupo} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-600 hover:underline font-medium text-sm">
+              <a href={row.url_grupo} target="_blank" rel="noreferrer" className="text-primary hover:text-primary-hover hover:underline font-medium text-sm">
                 Enlace
               </a>
             ) : <span className="text-slate-400 dark:text-slate-500 text-sm">No disponible</span>
@@ -333,7 +333,7 @@ export function GruposClient({ initialData }: GruposClientProps) {
               <button 
                 onClick={() => handleOpenEdit(row.id)}
                 disabled={deletingId === row.id}
-                className="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="text-primary hover:text-primary-hover font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Editar
               </button>

@@ -22,9 +22,9 @@
   --background: #f8fafc;
   --foreground: #0f172a;
   
-  --primary: #dc2626; /* Red 600 UCEVA */
-  --primary-hover: #b91c1c; 
-  --accent: #f43f5e;
+  --primary: #10b981; /* Emerald 500 */
+  --primary-hover: #059669; /* Emerald 600 */
+  --accent: #0f766e; /* Teal 700 */
   
   --glass-bg: rgba(255, 255, 255, 0.8);
   --glass-border: rgba(0, 0, 0, 0.08);
@@ -41,9 +41,9 @@
   --background: #0f172a;
   --foreground: #f8fafc;
   
-  --primary: #dc2626;
-  --primary-hover: #b91c1c;
-  --accent: #f43f5e;
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --accent: #14b8a6;
   
   --glass-bg: rgba(30, 41, 59, 0.6);
   --glass-border: rgba(255, 255, 255, 0.08);
@@ -76,7 +76,7 @@ body {
   }
   
   .btn-primary {
-    @apply bg-primary hover:bg-primary-hover text-white font-medium py-2 px-4 rounded-lg transition-colors shadow-lg shadow-red-500/20;
+    @apply bg-primary hover:bg-primary-hover text-white font-medium py-2 px-4 rounded-xl transition-colors shadow-lg shadow-emerald-500/20;
   }
 }
 

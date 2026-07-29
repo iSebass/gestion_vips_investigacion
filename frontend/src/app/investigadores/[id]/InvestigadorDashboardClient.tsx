@@ -11,7 +11,7 @@ import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
 } from "recharts"
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
+const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
 
 export function InvestigadorDashboardClient({ 
   initialData, 
@@ -129,7 +129,7 @@ export function InvestigadorDashboardClient({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="col-span-1 md:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-center">
           <div className="flex items-start gap-4 mb-4">
-            <div className="p-3 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl">
+            <div className="p-3 bg-primary/10 text-primary rounded-xl">
               <MapPin className="w-6 h-6" />
             </div>
             <div>
@@ -159,7 +159,7 @@ export function InvestigadorDashboardClient({
           )}
         </div>
 
-        <div className="bg-gradient-to-br from-primary to-blue-600 rounded-2xl p-6 text-white shadow-lg flex flex-col justify-between relative overflow-hidden">
+        <div className="bg-gradient-to-br from-primary to-emerald-700 rounded-2xl p-6 text-white shadow-lg flex flex-col justify-between relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-10">
             <FileText className="w-24 h-24" />
           </div>
@@ -243,10 +243,10 @@ export function InvestigadorDashboardClient({
                     type="monotone" 
                     dataKey="cantidad" 
                     name="Productos" 
-                    stroke="#3b82f6" 
+                    stroke="#10b981" 
                     strokeWidth={3}
                     dot={{ r: 4, strokeWidth: 2, fill: '#fff' }}
-                    activeDot={{ r: 6, strokeWidth: 0, fill: '#3b82f6' }}
+                    activeDot={{ r: 6, strokeWidth: 0, fill: '#10b981' }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -322,7 +322,7 @@ export function InvestigadorDashboardClient({
                   <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-2">{prod.titulo}</h3>
                   <div className="flex flex-wrap gap-2 text-xs">
                     {prod.tipologia && (
-                      <span className="px-2 py-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-md border border-indigo-100 dark:border-indigo-800/50">
+                      <span className="px-2 py-1 bg-primary/10 text-primary rounded-md border border-primary/20">
                         {prod.tipologia}
                       </span>
                     )}
